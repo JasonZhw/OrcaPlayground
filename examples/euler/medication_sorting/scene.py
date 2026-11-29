@@ -315,9 +315,11 @@ class Scene:
             if a in carried_geoms and b in carried_geoms:
                 continue
             binned_ids = getattr(self, "binned_body_ids", None)
-            if carried is not None and binned_ids and contact.dist > -0.015:
+            if binned_ids and contact.dist > -0.015:
                 ba, bb = int(self.m.geom_bodyid[a]), int(self.m.geom_bodyid[b])
-                if (a in carried_geoms and bb in binned_ids) or (b in carried_geoms and ba in binned_ids):
+                # 允许被抓物体（放置时）或夹爪手指（释放后竖直拔出筐腔时）轻触已入筐物体，避免卡在筐底
+                active_hand = carried_geoms | (binding.gripper_geom_ids if allow_target_contact else frozenset())
+                if (a in active_hand and bb in binned_ids) or (b in active_hand and ba in binned_ids):
                     continue
             allowed_object = carried_geoms | (target_geoms if allow_target_contact else frozenset())
             # 放松：整只手（手掌、手指、手腕、前臂）都允许接触【目标物体】。

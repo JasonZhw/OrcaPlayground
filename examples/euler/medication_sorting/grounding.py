@@ -81,10 +81,12 @@ def pixel_to_world(H, u, v) -> tuple[float, float]:
 
 def load_camera_calibration(path="layouts/camera.json"):
     """加载头部相机常量（中心 + 光轴方向）。"""
-    import json
-
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
+    p = Path(path)
+    if not p.is_file():
+        fallback = Path(__file__).resolve().parents[3] / "layouts" / "camera.json"
+        if fallback.is_file():
+            p = fallback
+    data = json.loads(p.read_text(encoding="utf-8"))
     cam = data["head_cam"]
     return (
         np.asarray(cam["center"], dtype=float),

@@ -64,12 +64,12 @@ class AnthropicBackend:
 
     def __init__(self, *, api_key=None, model=None, base_url=None, timeout=120.0,
                  max_tokens=4096, retries=2):
-        self.api_key = api_key or os.environ.get("FABLE_API_KEY", "")
+        self.api_key = api_key or os.environ.get("FABLE_API_KEY", "") or os.environ.get("ANTHROPIC_API_KEY", "")
         self.model = model or os.environ.get("FABLE_MODEL", "claude-fable-5-2")
         self.base_url = (base_url or os.environ.get("FABLE_BASE_URL", "https://api.anthropic.com")).rstrip("/")
         self.timeout, self.max_tokens, self.retries = timeout, max_tokens, retries
         if not self.api_key:
-            raise SystemExit("缺少 FABLE_API_KEY")
+            raise SystemExit("缺少 FABLE_API_KEY（或 ANTHROPIC_API_KEY）")
 
     def _image_block(self, path: str) -> dict | None:
         got = prepare_image(path)
@@ -352,14 +352,35 @@ def _short_path(path: str) -> str:
     return f"{Path(path).name}  —  MuJoCo 场景描述文件"
 
 
-def _probe_model():
-    """确认模型后端可连通：只发一句话，不涉及仿真。"""
-    backend = _make_backend("anthropic")
+def _detect_configured_backends() -> list[tuple[str, str]]:
+    """检查当前环境变量 / .env 中已配置了哪些视觉大模型后端，不强制要求 Fable。
+
+    返回 [(backend_name, key_source_desc), ...]，按常用优先级排序。
+    """
+    found: list[tuple[str, str]] = []
+    if os.environ.get("FABLE_API_KEY", "").strip():
+        found.append(("anthropic", "FABLE_API_KEY"))
+    elif os.environ.get("ANTHROPIC_API_KEY", "").strip():
+        found.append(("anthropic", "ANTHROPIC_API_KEY"))
+    if os.environ.get("DEEPSEEK_API_KEY", "").strip():
+        found.append(("deepseek", "DEEPSEEK_API_KEY"))
+    if os.environ.get("OPENAI_BASE_URL", "").strip() and os.environ.get("OPENAI_MODEL", "").strip():
+        src = "OPENAI_API_KEY+OPENAI_BASE_URL" if os.environ.get("OPENAI_API_KEY", "").strip() else "OPENAI_BASE_URL"
+        found.append(("openai", src))
+    return found
+
+
+def _probe_single_backend(name: str) -> str:
+    """确认指定模型后端可连通且有非空文本返回：只发一句话，不涉及仿真。"""
+    backend = _make_backend(name)
     reply = backend.ask([], "只回复两个字：可用")
-    return f"{backend.model} -> {reply.strip()[:40] or '（空回复）'}"
+    clean = (reply or "").strip()
+    if not clean:
+        raise RuntimeError(f"{backend.model} 返回为空（请检查 API Key、Base URL 或网络连通性）")
+    return f"{backend.model} -> {clean[:40]}"
 
 
-def selfcheck(endpoint="127.0.0.1:50051") -> int:
+def selfcheck(endpoint="127.0.0.1:50051", *, backend_name: str | None = None, dotenv_path: Path | None = None) -> int:
     """逐项检查运行环境，任何一项失败都能立刻定位。"""
     ok = True
 
@@ -367,7 +388,7 @@ def selfcheck(endpoint="127.0.0.1:50051") -> int:
         nonlocal ok
         try:
             print(f"  ✅ {name}: {fn()}")
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:
             ok = False
             print(f"  ❌ {name}: {type(exc).__name__}: {exc}")
 
@@ -455,28 +476,86 @@ def selfcheck(endpoint="127.0.0.1:50051") -> int:
     check("三路相机", grab)
 
     print("== 6. 模型调用 ==")
-    check("视觉大模型", _probe_model)
+    detected = _detect_configured_backends()
+    working_backends: list[str] = []
+    env_src_note = f"（来源: {dotenv_path}）" if dotenv_path else "（未找到 .env，读取系统环境变量）"
+
+    if backend_name is not None:
+        # 用户在命令行显式指定了 --backend <X>，仅检测该后端
+        try:
+            msg = _probe_single_backend(backend_name)
+            working_backends.append(backend_name)
+            print(f"  ✅ 视觉大模型 [{backend_name}]: {msg}")
+        except (Exception, SystemExit) as exc:
+            ok = False
+            print(f"  ❌ 视觉大模型 [{backend_name}]: {exc} {env_src_note}")
+    elif not detected:
+        ok = False
+        print(
+            f"  ❌ 视觉大模型: 未检测到任何模型 API 配置 {env_src_note}\n"
+            "     请在仓库根目录 .env 中配置以下任一后端（无需强制使用 Fable）：\n"
+            "       • Anthropic/Fable: FABLE_API_KEY=...\n"
+            "       • DeepSeek 视觉:   DEEPSEEK_API_KEY=...\n"
+            "       • OpenAI 兼容端点: OPENAI_BASE_URL=... 、OPENAI_MODEL=... 、OPENAI_API_KEY=..."
+        )
+    else:
+        det_summary = ", ".join(f"{b}({k})" for b, k in detected)
+        print(f"  ℹ️  已检测到 API 配置: {det_summary} {env_src_note}")
+        probe_errors: list[str] = []
+        for b_name, _key_src in detected:
+            try:
+                msg = _probe_single_backend(b_name)
+                working_backends.append(b_name)
+                print(f"  ✅ 视觉大模型 [{b_name}]: {msg}")
+            except (Exception, SystemExit) as exc:
+                probe_errors.append(f"{b_name}: {exc}")
+                print(f"  ⚠️  视觉大模型 [{b_name}] 不可用: {exc}")
+        if not working_backends:
+            ok = False
+            print(f"  ❌ 视觉大模型: 已配置的后端均调用失败（{'; '.join(probe_errors)}）")
 
     print()
-    print("全部通过 ✅ 可以跑：python main.py" if ok else "有项目失败 ❌ 按上面提示修复")
+    if ok:
+        rec_backend = working_backends[0] if working_backends else (backend_name or "anthropic")
+        cmd = "python examples/euler/medication_sorting/main.py"
+        if rec_backend != "anthropic":
+            cmd += f" --backend {rec_backend}"
+        print(f"全部通过 ✅ 可以跑：{cmd}")
+    else:
+        print("有项目失败 ❌ 按上面提示修复")
     return 0 if ok else 1
 
 
-def _load_dotenv():
-    """自动加载仓库根的 .env（FABLE_API_KEY 等），已存在的环境变量不覆盖。"""
+def _load_dotenv() -> Path | None:
+    """自动加载当前工作目录或仓库根的 .env，已存在的环境变量不覆盖。
+
+    使用 utf-8-sig 编码：兼容 Windows 记事本带 BOM 的 UTF-8 文件与中文注释（避免默认 GBK 解码报错或首行键名混入 BOM）。
+    """
+    candidates: list[Path] = []
+    cwd = Path.cwd().resolve()
+    for base in (cwd, *list(cwd.parents)[:4]):
+        candidates.append(base / ".env")
     p = Path(__file__).resolve()
     for _ in range(6):
-        env_file = p.parent / ".env"
+        p = p.parent
+        candidates.append(p / ".env")
+
+    seen: set[Path] = set()
+    for env_file in candidates:
+        if env_file in seen:
+            continue
+        seen.add(env_file)
         if env_file.is_file():
-            for line in env_file.read_text().splitlines():
+            for line in env_file.read_text(encoding="utf-8-sig", errors="replace").splitlines():
                 line = line.strip()
                 if not line or line.startswith("#") or "=" not in line:
                     continue
+                if line.startswith("export "):
+                    line = line[7:].strip()
                 k, v = line.split("=", 1)
                 os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
-            return True
-        p = p.parent
-    return False
+            return env_file
+    return None
 
 
 class DeepSeekBackend(AnthropicBackend):
@@ -506,10 +585,10 @@ def _make_backend(name: str):
 
 
 def main(argv=None):
-    _load_dotenv()
+    dotenv_path = _load_dotenv()
     ap = argparse.ArgumentParser(description="Agent-as-Policy（单机版）")
-    ap.add_argument("--backend", choices=["anthropic", "deepseek", "openai"], default="anthropic",
-                    help="模型后端（默认 anthropic）")
+    ap.add_argument("--backend", choices=["anthropic", "deepseek", "openai"], default=None,
+                    help="模型后端（未指定时按 .env 自动选择：优先 anthropic，其次 deepseek / openai）")
     ap.add_argument("--homography", type=Path, default=Path("layouts/homography.json"),
                     help="单应矩阵文件（每个场景一份；新场景先用 --calibrate 生成）")
     ap.add_argument("--task", type=Path, default=Path("tasks/medication_sorting.yaml"),
@@ -538,16 +617,21 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if args.selfcheck:
-        return selfcheck(args.endpoint)
+        return selfcheck(args.endpoint, backend_name=args.backend, dotenv_path=dotenv_path)
 
     from examples.euler.medication_sorting.agent import (
         print_movable_bodies, run_agentic_episode, run_calibration,
     )
 
-    backend = _make_backend(args.backend)
-
     if args.list_bodies:
         return print_movable_bodies(args)
+
+    chosen_backend = args.backend
+    if chosen_backend is None:
+        detected = _detect_configured_backends()
+        chosen_backend = detected[0][0] if detected else "anthropic"
+    backend = _make_backend(chosen_backend)
+
     if args.calibrate:
         return run_calibration(args, backend)
     return 0 if run_agentic_episode(args, backend) else 1

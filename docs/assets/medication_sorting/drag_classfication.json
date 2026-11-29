@@ -12,15 +12,15 @@
     },
     "viewport_camera_transform": {
         "position": [
-            0.5757368803024292,
-            -3.3034019470214844,
-            5.194008827209473
+            1.0916818380355835,
+            -3.3452651500701904,
+            5.3615641593933105
         ],
         "rotation": [
-            0.24667128100893088,
-            -0.09315657306112389,
-            -0.3407968765502911,
-            0.9024038014960298
+            0.468573130241934,
+            -0.13714927640548824,
+            -0.24515395234025217,
+            0.8375731832196396
         ]
     },
     "actors": [
@@ -320,30 +320,7 @@
                                         ],
                                         "scale": 1.0
                                     },
-                                    "asset_path": "assets/e071469a36d3c8aa/nursinghome/yly/props/desk/desk",
-                                    "entity_overrides": [
-                                        {
-                                            "entity_path": [],
-                                            "group_overrids": [
-                                                {
-                                                    "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                                                    "type_index": 0,
-                                                    "property_overrides": [
-                                                        {
-                                                            "name": "translate.y",
-                                                            "value": -3.633375644683838,
-                                                            "type": "float"
-                                                        },
-                                                        {
-                                                            "name": "translate.z",
-                                                            "value": 3.987692356109619,
-                                                            "type": "float"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
+                                    "asset_path": "assets/e071469a36d3c8aa/nursinghome/yly/props/desk/desk"
                                 }
                             ]
                         }
@@ -493,19 +470,9 @@
                             "type_index": 0,
                             "property_overrides": [
                                 {
-                                    "name": "baseColor.factor",
-                                    "value": 0.0,
-                                    "type": "float"
-                                },
-                                {
                                     "name": "baseColor.color.a",
-                                    "value": 0.0,
+                                    "value": 0.6309999823570251,
                                     "type": "float"
-                                },
-                                {
-                                    "name": "opacity.mode",
-                                    "value": "Blended",
-                                    "type": "enum"
                                 },
                                 {
                                     "name": "opacity.factor",
@@ -597,6 +564,27 @@
                     ],
                     "group_overrids": [
                         {
+                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
+                            "type_index": 0,
+                            "property_overrides": [
+                                {
+                                    "name": "translate.x",
+                                    "value": -0.10000000149011612,
+                                    "type": "float"
+                                },
+                                {
+                                    "name": "translate.y",
+                                    "value": 0.05000000074505806,
+                                    "type": "float"
+                                },
+                                {
+                                    "name": "translate.z",
+                                    "value": -0.07999999821186066,
+                                    "type": "float"
+                                }
+                            ]
+                        },
+                        {
                             "type_id": "{CA85BDD5-C631-4C52-853C-06D654AE7E4D}",
                             "type_index": 0,
                             "property_overrides": [
@@ -619,6 +607,16 @@
                                     "name": "ColorPort",
                                     "value": 7072,
                                     "type": "int"
+                                },
+                                {
+                                    "name": "DepthPort",
+                                    "value": 7076,
+                                    "type": "int"
+                                },
+                                {
+                                    "name": "Enable",
+                                    "value": true,
+                                    "type": "bool"
                                 }
                             ]
                         }
@@ -677,12 +675,27 @@
                             "type_index": 0,
                             "property_overrides": [
                                 {
+                                    "name": "DepthCamera",
+                                    "value": true,
+                                    "type": "bool"
+                                },
+                                {
                                     "name": "ColorCamera",
                                     "value": true,
                                     "type": "bool"
                                 },
                                 {
                                     "name": "IsRecording",
+                                    "value": true,
+                                    "type": "bool"
+                                },
+                                {
+                                    "name": "DepthPort",
+                                    "value": 7075,
+                                    "type": "int"
+                                },
+                                {
+                                    "name": "Enable",
                                     "value": true,
                                     "type": "bool"
                                 }
@@ -771,6 +784,27 @@
                     ],
                     "group_overrids": [
                         {
+                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
+                            "type_index": 0,
+                            "property_overrides": [
+                                {
+                                    "name": "translate.x",
+                                    "value": 0.10000000149011612,
+                                    "type": "float"
+                                },
+                                {
+                                    "name": "translate.y",
+                                    "value": 0.05000000074505806,
+                                    "type": "float"
+                                },
+                                {
+                                    "name": "translate.z",
+                                    "value": -0.07999999821186066,
+                                    "type": "float"
+                                }
+                            ]
+                        },
+                        {
                             "type_id": "{CA85BDD5-C631-4C52-853C-06D654AE7E4D}",
                             "type_index": 0,
                             "property_overrides": [
@@ -793,6 +827,11 @@
                                     "name": "ColorPort",
                                     "value": 7074,
                                     "type": "int"
+                                },
+                                {
+                                    "name": "Enable",
+                                    "value": true,
+                                    "type": "bool"
                                 }
                             ]
                         }
@@ -870,57 +909,19 @@
             "type": "AssetActor",
             "transform": {
                 "position": [
-                    0.8274292349815369,
+                    0.8187804222106934,
                     -3.549999952316284,
                     4.740233421325684
                 ],
                 "rotation": [
-                    0.7071067513842227,
+                    0.7071067513842252,
                     0.0,
                     0.0,
-                    -0.7071068109888711
+                    -0.7071068109888685
                 ],
                 "scale": 0.44999998807907104
             },
-            "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/box_01/box_purple",
-            "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "translate.x",
-                                    "value": 0.8274292349815369,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.y",
-                                    "value": -3.549999952316284,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.z",
-                                    "value": 4.740233421325684,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "rotate.z",
-                                    "value": -90.00000762939453,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "uniformScale",
-                                    "value": 0.44999998807907104,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
+            "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/box_01/box_purple"
         },
         {
             "name": "blue_plastic_crates_1",
@@ -928,7 +929,7 @@
             "type": "AssetActor",
             "transform": {
                 "position": [
-                    0.1412327140569687,
+                    0.17311826348304749,
                     -3.549999952316284,
                     4.739999771118164
                 ],
@@ -940,45 +941,7 @@
                 ],
                 "scale": 0.44999998807907104
             },
-            "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/box_01/box_blue",
-            "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "translate.x",
-                                    "value": 0.1412327140569687,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.y",
-                                    "value": -3.549999952316284,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.z",
-                                    "value": 4.739999771118164,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "rotate.z",
-                                    "value": 90.00000762939453,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "uniformScale",
-                                    "value": 0.44999998807907104,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
+            "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/box_01/box_blue"
         },
         {
             "name": "calcium_gluconate_tablets_bottle_1",
@@ -986,8 +949,8 @@
             "type": "AssetActor",
             "transform": {
                 "position": [
-                    0.5955764055252075,
-                    -3.523405075073242,
+                    0.6054784655570984,
+                    -3.520406723022461,
                     4.737691879272461
                 ],
                 "rotation": [
@@ -996,37 +959,9 @@
                     0.0,
                     0.0
                 ],
-                "scale": 0.699999988079071
+                "scale": 0.550000011920929
             },
-            "asset_path": "assets/e071469a36d3c8aa/medical/medical/medical_32/medical_32",
-            "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "translate.x",
-                                    "value": 0.5955764055252075,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.y",
-                                    "value": -3.523405075073242,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.z",
-                                    "value": 4.737691879272461,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
+            "asset_path": "assets/e071469a36d3c8aa/medical/medical/medical_32/medical_32"
         },
         {
             "name": "melatonin_tablet_bottle_1",
@@ -1034,9 +969,9 @@
             "type": "AssetActor",
             "transform": {
                 "position": [
-                    0.5562300682067871,
-                    -3.588902711868286,
-                    4.7219038009643555
+                    0.5851041078567505,
+                    -3.579343795776367,
+                    4.73016357421875
                 ],
                 "rotation": [
                     1.0,
@@ -1044,37 +979,9 @@
                     0.0,
                     0.0
                 ],
-                "scale": 0.800000011920929
+                "scale": 0.6499999761581421
             },
-            "asset_path": "assets/e071469a36d3c8aa/medical/medical/medical_31/medical_31",
-            "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "translate.x",
-                                    "value": 0.5562300682067871,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.y",
-                                    "value": -3.588902711868286,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.z",
-                                    "value": 4.7219038009643555,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
+            "asset_path": "assets/e071469a36d3c8aa/medical/medical/medical_31/medical_31"
         },
         {
             "name": "fu_shi_gao_herb_drink_packaging_box_1",
@@ -1082,8 +989,8 @@
             "type": "AssetActor",
             "transform": {
                 "position": [
-                    0.39384734630584717,
-                    -3.543912887573242,
+                    0.3810080885887146,
+                    -3.553694486618042,
                     4.737692832946777
                 ],
                 "rotation": [
@@ -1092,41 +999,10 @@
                     0.0,
                     0.0
                 ],
-                "scale": 0.699999988079071
+                "scale": 0.6000000238418579
             },
             "asset_path": "assets/e071469a36d3c8aa/medical/medical/medical_23/medical_23",
             "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "translate.x",
-                                    "value": 0.39384734630584717,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.y",
-                                    "value": -3.543912887573242,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.z",
-                                    "value": 4.737692832946777,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "uniformScale",
-                                    "value": 0.699999988079071,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                },
                 {
                     "entity_path": [
                         {
@@ -1156,9 +1032,9 @@
             "type": "AssetActor",
             "transform": {
                 "position": [
-                    0.47665512561798096,
-                    -3.5479559898376465,
-                    4.737691879272461
+                    0.4535555839538574,
+                    -3.542710304260254,
+                    4.73799991607666
                 ],
                 "rotation": [
                     1.0,
@@ -1166,42 +1042,9 @@
                     0.0,
                     0.0
                 ],
-                "scale": 0.699999988079071
+                "scale": 0.6000000238418579
             },
-            "asset_path": "assets/e071469a36d3c8aa/medical/medical/medical_12/medical_12",
-            "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "translate.x",
-                                    "value": 0.47665512561798096,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.y",
-                                    "value": -3.5479559898376465,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.z",
-                                    "value": 4.737691879272461,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "uniformScale",
-                                    "value": 0.699999988079071,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
+            "asset_path": "assets/e071469a36d3c8aa/medical/medical/medical_12/medical_12"
         }
     ],
     "package_references": [

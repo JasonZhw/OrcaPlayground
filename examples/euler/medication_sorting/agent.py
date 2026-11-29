@@ -86,16 +86,12 @@ def execute_tasks(tools, spec, home_poses, out, *, grasp_builder=None, placement
     keys = spec.keys
     scene = tools.scene
     placed = dict.fromkeys(keys, False)
-    backend = getattr(tools, "backend", None)
     report = {
         "status": "running",
         "placed": placed,
         "object": None,
         "stage": "start",
         "events": [],
-        # 评测用：记录本轮用的是哪个后端 / 哪个模型，便于事后对比
-        "backend": getattr(backend, "name", "unknown"),
-        "model": getattr(backend, "model", ""),
         "task": spec.name,
     }
 
@@ -155,13 +151,12 @@ def execute_tasks(tools, spec, home_poses, out, *, grasp_builder=None, placement
             )
         require(result)
 
-    def move_home(arm, stage):
-        """回家：整条臂回到开局时的关节配置（关节空间插值，不走 IK）。
-
-        Cartesian home 只约束手腕位姿，IK 有多个解（肘部可翻上翻下），
-        回去时常常是"手腕对了但肘子朝外"的怪姿态；关节空间则精确还原初始配置。
-        """
-        tools.trial.go_home(arm, stage)
+    def move_home(arm, stage, *, released_key=None):
+        """回家：整条臂回到开局时的关节配置（先无碰撞竖直拔出筐腔，再精确归位）。"""
+        try:
+            tools.trial.go_home(arm, stage, released_key=released_key)
+        except TypeError:
+            tools.trial.go_home(arm, stage)
 
     def locate(description, stage, *, hint=None, lesson=None):
         record(stage)
@@ -899,7 +894,7 @@ def execute_tasks(tools, spec, home_poses, out, *, grasp_builder=None, placement
             # 回家：整条臂回开局关节配置。关节空间直接回如果被挡（手臂在筐上方，
             # 回家路径可能擦到筐），先原地抬高到安全高度，再回，不因此终止整个任务。
             try:
-                move_home(arm, key + "_home")
+                move_home(arm, key + "_home", released_key=key)
             except (StageFailure, RuntimeError):
                 tools.trial.sync()
                 p_now, r_now = scene.end_pose(arm)
@@ -910,8 +905,10 @@ def execute_tasks(tools, spec, home_poses, out, *, grasp_builder=None, placement
                     [p_now[0], p_now[1], float(p_now[2]) + 0.10],
                     r_now,
                     key + "_home_lift",
+                    target=key,
+                    allow=True,
                 )
-                move_home(arm, key + "_home_retry")
+                move_home(arm, key + "_home_retry", released_key=key)
 
         record("verify_all")
         tools.trial.sync()
