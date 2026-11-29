@@ -154,7 +154,10 @@ EOF
 如果你用的是其它兼容 OpenAI 接口的视觉模型（如 Qwen-VL、GPT-4o 等），在 `.env` 里填上 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`OPENAI_MODEL` 即可。
 
 > **关于模型能力边界的说明（接口兼容 ≠ 闭环包过）**：
-> 虽然代码在接口层支持任意兼容 OpenAI 的多模态端点，且 `--selfcheck` 会自动识别 `.env` 中配置的 API 测试连通性，但**接口能调通并不保证任意视觉模型都能跑完 `4/4` 分拣闭环**。正如近期针对视觉大模型作为机器人策略（Robot Policy）的多项评测研究（如 *Code as Policies*、*EmbodiedBench*、*VLABench* 等）所揭示的：通用多模态模型虽然普遍具备高层看图问答能力，但在**像素级中心指点精度、双视角（全局俯视 + 腕部近景）空间方位对齐、以及 30+ 步长周期闭环中的失败反馈纠偏与指令遵循**上存在明显分代差距（部分模型容易点偏边缘、混淆左右方向，或在夹爪未伸到位时提前下令空抓）。本项目目前已实测验证 **`DeepSeek-V4.1-Flash`（`deepseek-flash`）** 与 **`Anthropic claude-fable-5-2`** 可稳定完成 `4/4` 闭环；换用其它模型时可将其作为模型具身空间推理能力的横向对比测试。
+> 虽然代码在接口层支持任意兼容 OpenAI 的多模态端点，且 `--selfcheck` 会自动识别 `.env` 中配置的 API 测试连通性，但**接口能调通并不保证任意视觉模型都能跑完 `4/4` 分拣闭环**。本项目目前已实测验证 **`DeepSeek-V4.1-Flash`（`deepseek-flash`）** 与 **`Anthropic claude-fable-5-2`** 可稳定完成 `4/4` 闭环；接入其它模型更适合作为具身空间推理能力的横向对比实验。近期多项针对多模态大模型作为机器人策略（VLM-as-Robot-Policy）的权威评测给出了定量解释：
+> - **EmbodiedBench（ICML 2025 Oral｜[论文 arXiv:2502.09560](https://arxiv.org/abs/2502.09560)｜[GitHub 仓库](https://github.com/EmbodiedBench/EmbodiedBench)）**：在 1,128 个具身任务上的评测表明，通用视觉大模型普遍存在**“高层语义规划强、底层物理操作弱（Top-Heavy Competence）”**的能力断层——即便如 GPT-4o 在全基准平均成功率也仅为 **28.9%**，在底层机械臂操作赛道（`EB-Manipulation`）失分最重；核心瓶颈在于**三维空间感知（Spatial Awareness）不足**，难以仅凭 2D 画面准确估计相对距离，且容易在全局俯视图与手腕第一视角（Ego-centric View）切换时混淆空间方位。
+> - **VLABench（长周期语言条件操作基准｜[论文 arXiv:2412.18194](https://arxiv.org/abs/2412.18194)｜[GitHub 仓库](https://github.com/OpenMOSS/VLABench)）**：对 100 类长周期机械臂任务的评测归纳了 VLM 策略的两大典型失效模式——**“语义理解与细粒度空间定位脱节（Semantic-Spatial Disconnect）”**（模型能看懂目标大致区域，但像素级指点经常偏离真实交互中心）以及**“长周期误差累积（Long-Horizon Error Cascading）”**（在 30+ 步闭环中，单步前后/左右相对方位误判或在夹爪未到位时提前下令合爪 Premature Grasp，会导致后续状态逐级偏离直至任务失败）。
+> - **Code as Policies（Google Research, ICRA 2023｜[论文 arXiv:2209.07753](https://arxiv.org/abs/2209.07753)｜[GitHub 仓库](https://github.com/google-research/google-research/tree/master/code_as_policies)）**：论证了大模型不应直接裸输出底层连续控制量或精细三维坐标，而应将高层语义/符号决策与底层确定性几何感知、控制原语（Control Primitives）解耦——这也是本项目引入“头部深度相机三维反投影 + 横向一步对中辅助 + 8 个离散动作词与安全栅栏”来弥合通用视觉模型空间短板的核心依据。
 
 **④ 启动 OrcaLab 场景**
 
