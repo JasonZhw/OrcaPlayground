@@ -55,30 +55,98 @@ OrcaStudio 渲染还需要图形显示环境和对应资源包。详细版本见
 git clone --branch feature/pi05-v9-blue-box-200-full-finetune \
   https://github.com/JasonZhw/OrcaPlayground.git
 cd OrcaPlayground/examples/euler/12_pi05_blue_box
+```
+
+### 推荐：分步安装，直接查看进度
+
+第一次安装先创建环境。这一步只安装 Python、pip 和 FFmpeg，不会下载 PyTorch：
+
+```bash
+conda env create -f environment.yml
+conda activate orca
+```
+
+看到 `To activate this environment, use conda activate orca` 表示环境已创建完成。
+Conda 的新版本提醒不是安装错误，无需为这条提醒升级 Conda。
+已有 `orca` 环境时，跳过创建命令，直接执行 `conda activate orca`。
+以下命令逐条运行，每条成功后再运行下一条：
+
+```bash
+# PyTorch CUDA 12.8 uses its own wheel index.
+python -m pip install torch==2.8.0+cu128 torchvision==0.23.0+cu128 \
+  --index-url https://download.pytorch.org/whl/cu128 --timeout 60 --retries 3
+
+# Ordinary Python packages use Tsinghua.
+python -m pip install -r requirements.txt -r requirements-simulation.txt \
+  --index-url https://pypi.tuna.tsinghua.edu.cn/simple --timeout 60 --retries 3
+
+# GitHub download and CUDA compilation have separate progress logs.
+python -m pip install -v --no-build-isolation \
+  --index-url https://pypi.tuna.tsinghua.edu.cn/simple --timeout 60 --retries 3 \
+  -c requirements-build.txt \
+  'nvidia-curobo[cu12-torch] @ git+https://github.com/NVlabs/curobo.git@78fd485fa82d9b9a063fb4985e371814587e666a'
+
+python -m pip check
+python reproduce.py check --profile simulation --strict-versions --cuda
+```
+
+清华镜像仅用于普通 Python 包，不加速 Conda、PyTorch 专用下载源、GitHub 或
+Hugging Face。不要把 PyTorch 安装命令的 CUDA 源直接替换成普通 PyPI 镜像，
+也不要把受限模型的权限错误当作 pip 网络错误。上述命令不修改全局 pip 配置。
+其中 `--timeout 60` 是单次网络连接/读取的超时参数，不是整轮安装的总时限。
+
+### 可选：脚本安装与中断后继续
+
+`bootstrap.sh` 依次显示五个阶段，并通过 `conda run --no-capture-output`
+实时输出 pip 日志，不再缓存整段安装输出。新环境仍可一键安装：
+
+```bash
 bash scripts/bootstrap.sh
+```
+
+若旧脚本停在 Conda 完成提示之后，先在原终端按 `Ctrl+C` 停止旧安装，
+确认没有旧安装进程继续运行，再使用上面的分步命令，或执行：
+
+```bash
+bash scripts/bootstrap.sh --skip-conda
 conda activate orca
 python reproduce.py check --profile simulation --strict-versions --cuda
 ```
 
-已有 `orca` 环境时，不要再次运行创建环境的脚本：
+`--skip-conda` 保留现有环境并重新检查/安装依赖，不表示已经下载的包一定完整，
+也不保证从上次下载的字节位置续传。环境必须已有 Python 3.12。
+需要其他普通包源时，可仅对本次命令设置 `PIP_INDEX_URL`：
 
 ```bash
-conda activate orca
-python -m pip install torch==2.8.0+cu128 torchvision==0.23.0+cu128 \
-  --index-url https://download.pytorch.org/whl/cu128
-python -m pip install -r requirements.txt -r requirements-simulation.txt
-python -m pip install --no-build-isolation \
-  -c requirements-build.txt \
-  'nvidia-curobo[cu12-torch] @ git+https://github.com/NVlabs/curobo.git@78fd485fa82d9b9a063fb4985e371814587e666a'
-python -m pip check
+PIP_INDEX_URL=https://pypi.org/simple bash scripts/bootstrap.sh --skip-conda
 ```
 
-严格复现训练依赖时，在另一台训练机器使用
-`bash scripts/bootstrap.sh --training-only`。
-该模式安装 `requirements-training.txt`，保留原Pillow12.3.0；
-仿真模式遵循OrcaLab26.9.1要求使用Pillow12.0.0。
-两种Pillow不能在同一环境同时锁定，不要将两份profile一起安装。
-训练入口与参数相同，精确环境复现实验应记录所选profile。
+| 停留位置 | 含义与处理 |
+| --- | --- |
+| `Solving environment` 或 Conda 包下载 | 尚未完成 Conda 阶段；检查 Conda 源与网络，pip 镜像对这一步无效 |
+| Conda 激活提示后无新输出（旧脚本） | 环境已创建，后续输出可能被缓存；停止旧安装后使用分步命令或 `--skip-conda` |
+| `[2/5]` 或 PyTorch 的 `Downloading` | 正在从 CUDA 专用源下载大包；根据实时日志检查下载速度、超时、代理与磁盘空间 |
+| `[3/5]` 或普通包的 `Collecting` | 检查当前 pip 镜像、网络或具体依赖解析错误 |
+| `[4/5]`、`git clone` 或 `Building wheel` | 分别检查 GitHub 连接、CUDA Toolkit、C++ 编译器和编译日志 |
+| `[5/5]` 或 `pip check` 报错 | 依赖仍不兼容；按具体错误修复，检查通过后再启动仿真 |
+
+### 独立训练环境
+
+在另一台训练机器创建环境并激活后，先执行上面的 PyTorch 安装命令，
+再安装训练 profile，无需安装仿真 profile 或 cuRobo：
+
+```bash
+python -m pip install -r requirements-training.txt \
+  --index-url https://pypi.tuna.tsinghua.edu.cn/simple --timeout 60 --retries 3
+python -m pip check
+python reproduce.py check --profile training --strict-versions --cuda
+```
+
+也可使用 `bash scripts/bootstrap.sh --training-only`；已创建环境时使用
+`bash scripts/bootstrap.sh --skip-conda --training-only`，两个选项顺序不限。
+训练 profile 保留原 Pillow 12.3.0；仿真 profile 遵循 OrcaLab 26.9.1
+要求使用 Pillow 12.0.0。两种 Pillow 不能在同一环境同时锁定，
+不要将两份 profile 一起安装。训练入口与参数相同，实验记录中保留所选 profile。
 
 ## 使用已有权重做 10 次闭环推理
 
