@@ -218,6 +218,88 @@ class Executor:
             self.env.grippers.set(arm, start + (closure - start) * float(blend))
             self.tick(self.env.command, stage)
 
+    def go_home(self, arm, stage):
+        """无碰撞安全回家：收拢空夹爪 → 锁定手腕朝向退离筐口上方 → 关节空间规划精确归位。
+
+        之前直接从筐上方做 7 关节线性插值时，张开的夹爪会在筐口上方边降边旋转，
+        把紫筐/蓝筐钩偏数厘米并顶住回到 home 的手臂，进而导致下一件物体报碰撞或 IK 无解。
+        """
+        import numpy as np
+
+        from .planning import plan_joint_path, servo_bias_feasible
+
+        e, s = self.env, self.scene
+        a = s.arms[arm]
+        ids = [e.joint_names.index(n) for n in a.joint_names]
+        target = np.asarray(self.home, dtype=float)[ids]
+
+        # 1. 先原地收拢空夹爪（闭合到 0.7），消除张开指尖在退离时挂碰筐沿
+        if e.grippers.closure[arm] < 0.5:
+            self.ramp_gripper(arm, 0.7, 0.45, stage + "_fold")
+
+        self.sync()
+        q_cur = e.data.qpos.ravel().copy()
+        q_cur[a.qpos_ids] = e.command[ids]
+        s.set_qpos(q_cur)
+        p_now, r_now = s.end_pose(arm)
+
+        q_home_full = q_cur.copy()
+        q_home_full[a.qpos_ids] = target
+        s.set_qpos(q_home_full)
+        home_p, _ = s.end_pose(arm)
+        self.sync()
+
+        # 2. 若当前手在筐区外侧（离 home 水平距离 > 6cm），先锁定当前夹爪旋转 r_now 不动，
+        #    微抬到安全越筐高度并水平平移退回桌面中央侧，彻底离开筐口正上方后再转手腕。
+        xy_dist = float(np.hypot(p_now[0] - home_p[0], p_now[1] - home_p[1]))
+        if xy_dist > 0.06:
+            safe_z = max(float(p_now[2]) + 0.04, 4.96)
+            safe_x = min(float(home_p[0]), 0.61) if arm == "left" else max(float(home_p[0]), 0.38)
+            try:
+                if float(p_now[2]) < safe_z - 0.01:
+                    self.move(
+                        arm, [float(p_now[0]), float(p_now[1]), safe_z], r_now,
+                        stage + "_lift", max_velocity=0.35, max_acceleration=0.4,
+                    )
+                self.move(
+                    arm, [safe_x, float(home_p[1]), safe_z], r_now,
+                    stage + "_retreat", max_velocity=0.35, max_acceleration=0.4,
+                )
+            except Exception:
+                pass
+
+        # 3. 退到空旷区后，用碰撞检查的关节空间路径精确还原开局 7 关节配置
+        self.sync()
+        q_base = e.data.qpos.ravel().copy()
+        current = np.asarray(e.command, dtype=float)[ids].copy()
+        q_base[a.qpos_ids] = current
+
+        def valid_joint(part):
+            full = q_base.copy()
+            full[a.qpos_ids] = part
+            return s.collision_free(full, arm, penetration_tolerance=0.002) and servo_bias_feasible(s, arm)
+
+        try:
+            j_path = plan_joint_path(current, target, a.lower, a.upper, valid_joint, seed=self.index)
+            samples = time_samples(j_path, dt=0.02, max_velocity=0.35, max_acceleration=0.5)
+        except Exception:
+            samples = [current + (target - current) * float(t) for t in np.linspace(0.0, 1.0, 150)]
+
+        for part in samples:
+            command = e.command.copy()
+            command[ids] = part
+            self.tick(command, stage)
+
+        # 恢复开局中立夹爪开度
+        self.ramp_gripper(arm, 0.4 / 1.97, 0.3, stage + "_neutral")
+        self.hold(30, stage + "_settle")
+        self.sync()
+        measured = np.asarray(e.data.qpos.ravel(), dtype=float)[a.qpos_ids]
+        error = float(np.max(np.abs(measured - target)))
+        print(f"  [工具] {stage} 回到初始关节配置（误差 {error:.3f} rad）", flush=True)
+        if error > 0.05:
+            raise RuntimeError(f"{stage}: home joints off by {error:.3f} rad")
+
     def move(
         self,
         arm,

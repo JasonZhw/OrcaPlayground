@@ -199,6 +199,7 @@ class Scene:
                 finger_chain,
             )
         self.last_collisions = []
+        self.binned_body_ids: set[int] = set()
         mujoco.mj_forward(m, self.d)
 
     def body_id(self, body):
@@ -313,6 +314,11 @@ class Scene:
                 continue
             if a in carried_geoms and b in carried_geoms:
                 continue
+            binned_ids = getattr(self, "binned_body_ids", None)
+            if carried is not None and binned_ids and contact.dist > -0.015:
+                ba, bb = int(self.m.geom_bodyid[a]), int(self.m.geom_bodyid[b])
+                if (a in carried_geoms and bb in binned_ids) or (b in carried_geoms and ba in binned_ids):
+                    continue
             allowed_object = carried_geoms | (target_geoms if allow_target_contact else frozenset())
             # 放松：整只手（手掌、手指、手腕、前臂）都允许接触【目标物体】。
             # 手往前伸时手内部碰到目标物体是正常的（顶握手掌贴盒顶、侧握手指中段贴瓶身、

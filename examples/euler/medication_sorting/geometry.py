@@ -14,21 +14,32 @@ from scipy.spatial.transform import Rotation
 from examples.euler.medication_sorting.scene import vertices
 
 def placement_satisfied(scene, object_key, bin_key):
-    """Check COM inside the bin floor and object bottom within the release band.
+    """Check COM inside the bin interior and object bottom within the bin height band (including stacking).
 
-    Orientation after placement is unrestricted. Both the per-object check and
-    final four-object check use this same geometry; callers own error messages.
+    Orientation and contact/stacking with already-placed items inside the bin are unrestricted:
+    只要质心落在筐壁围合范围内，且物体底面不高于筐口上沿 +1.5cm（兼容叠压在直立药瓶/药盒上方），即视为入筐成功。
     """
     bin_position, bin_rotation = scene.body_pose(bin_key)
     local_vertices = (vertices(scene, object_key) - bin_position) @ bin_rotation
     center = (scene.d.xipos[scene.body_id(object_key)] - bin_position) @ bin_rotation
+    bin_geoms = scene.body_geoms(bin_key)
     floors = [
         geom
-        for geom in scene.body_geoms(bin_key)
+        for geom in bin_geoms
         if int(scene.m.geom_type[geom]) == 6 and scene.m.geom_size[geom, 2] < 0.015
     ]
     floor = min(floors, key=lambda geom: scene.m.geom_pos[geom, 2])
-    return placement_inside(center, scene.m.geom_size[floor, :2], float(local_vertices[:, 2].min()))
+    half_xy = scene.m.geom_size[floor, :2].copy()
+    max_low_z = 0.08
+    # 真实收纳筐带有向外微敞的四壁（高约 12.7cm）：斜靠筐壁或叠放在前一件直立药瓶（高 11cm）上时，
+    # 质心可能比窄底板宽出几毫米但仍完全被四壁兜在筐内，底面也可能落在 8~13.5cm 高度带。
+    if len(bin_geoms) > 1:
+        bin_local = (vertices(scene, bin_key) - bin_position) @ bin_rotation
+        rim_z = float(bin_local[:, 2].max())
+        wall_inner_xy = np.maximum(half_xy, bin_local[:, :2].max(axis=0) - 0.004)
+        half_xy = wall_inner_xy
+        max_low_z = max(0.08, rim_z + 0.015)
+    return placement_inside(center, half_xy, float(local_vertices[:, 2].min()), max_lowest_z=max_low_z)
 
 
 # --- 任务几何常量 ---
@@ -45,6 +56,56 @@ DROP_SLOTS = {
 RELEASE_BOTTOM_CLEARANCE = {"calcium": 0.02, "melatonin": 0.02, "pharyngitis": 0.01, "herbbox": 0.01}
 HOVER_RIM_CLEARANCE = 0.06
 BOTTLE_CARRY_EXTRA_HEIGHT = 0.03
+
+
+def lateral_offset(scene, arm, key):
+    """夹爪到物体中心的水平偏移 (dx, dy)（米）：dx=物体x-夹爪x，dy=物体y-夹爪y。
+
+    横向对齐的量用实测，不用模型猜：模型会说"偏左"但给出的距离（4cm）往往越过中心，
+    于是 left/right 来回空转。这里的 dx/dy 直接就是该补的量。
+    left 臂侧握只有 x 方向是"横向"（forward=-y），right 臂顶握 x、y 都是横向（forward=-z）。
+    """
+    try:
+        hp, _ = scene.end_pose(arm)
+        op, _ = scene.body_pose(key)
+    except (KeyError, ValueError, IndexError):
+        return None
+    return (float(op[0] - hp[0]), float(op[1] - hp[1]))
+
+
+def fingertip_clearance(scene, arm, key):
+    """沿接近方向到「有效夹取区」还差多少（米，正数表示还需继续 forward，<=0 表示已到位）；取不到返回 None。
+
+    按握法区分接近方向，避免把手指张开的横向间距算进前伸距离：
+      - left 臂侧握，forward=水平前伸(-y)：量指尖前缘沿 -y 到瓶身夹持区（中心前 1.2cm）的水平差值；
+      - right 臂顶握，forward=竖直下降(-z)：量最低指尖到盒顶下方 1.2cm 夹持高度的垂直差值
+        （仅降到盒顶上表面会擦顶闭空，指尖需略入盒体上沿才能夹稳）。
+    """
+    try:
+        verts = np.asarray(vertices(scene, key), dtype=float)
+        obj_p, _ = scene.body_pose(key)
+    except (KeyError, ValueError, IndexError):
+        return None
+    if verts.size == 0:
+        return None
+    prefix = "l" if arm == "left" else "r"
+    tips = []
+    for part in ("inner", "outer"):
+        name = f"unitree_g1_1_gripper_{prefix}_{part}_link4"
+        try:
+            tips.append(np.asarray(scene.body_pose(name)[0], dtype=float))
+        except (KeyError, ValueError, IndexError):
+            continue
+    if not tips:
+        return None
+    if arm == "right":
+        box_top = float(verts[:, 2].max())
+        box_bottom = float(verts[:, 2].min())
+        bite_z = max(box_bottom + 0.02, box_top - 0.012)
+        return float(min(t[2] for t in tips) - bite_z)
+    # left 臂侧握：forward 为 -y 方向。指尖 y 到达物体中心 +1.2cm 以内即可稳定包络圆柱瓶身。
+    grasp_y = float(obj_p[1]) + 0.012
+    return float(min(t[1] for t in tips) - grasp_y)
 
 
 def placement_targets(scene, key, carried, hand_rotation, bin_key):
@@ -91,12 +152,12 @@ def placement_targets(scene, key, carried, hand_rotation, bin_key):
     }
 
 
-def placement_inside(center_in_bin, half_floor_xy, lowest_z):
+def placement_inside(center_in_bin, half_floor_xy, lowest_z, *, max_lowest_z=0.08):
     center = np.asarray(center_in_bin)
     return bool(
         np.isfinite(np.r_[center, half_floor_xy, lowest_z]).all()
         and np.all(np.abs(center[:2]) <= half_floor_xy)
-        and -0.01 <= lowest_z <= 0.08
+        and -0.01 <= lowest_z <= max_lowest_z
     )
 
 

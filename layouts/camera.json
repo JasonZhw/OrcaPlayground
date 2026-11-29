@@ -1,0 +1,8 @@
+{
+  "head_cam": {
+    "center": [0.493, -3.269, 5.264],
+    "optical_axis": [-0.285, -0.044, -0.957],
+    "depth_is_along_axis": true,
+    "note": "center 取自模型 head_camera1/2 body 世界位姿（躯干固定，常量）；optical_axis 由单应矩阵+深度拟合（平均 xy 残差 0.55cm）。深度值为沿光轴的垂直距离，反投影时除以 cos(axis,ray) 换算成沿视线距离。"
+  }
+}

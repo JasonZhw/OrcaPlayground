@@ -7,11 +7,11 @@ bins:
 
 objects:
   - key: calcium
-    desc: 圆柱形药瓶（离机器人更近、靠前的那个）
+    desc: 粉紫色标签的药瓶
     dest: left_bin
     arm: left
   - key: melatonin
-    desc: 圆柱形药瓶（离机器人更远、靠后的那个）
+    desc: 深蓝色标签的药瓶
     dest: left_bin
     arm: left
   - key: herbbox

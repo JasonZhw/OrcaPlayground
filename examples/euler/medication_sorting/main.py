@@ -63,7 +63,7 @@ class AnthropicBackend:
     name = "anthropic"
 
     def __init__(self, *, api_key=None, model=None, base_url=None, timeout=120.0,
-                 max_tokens=2500, retries=2):
+                 max_tokens=4096, retries=2):
         self.api_key = api_key or os.environ.get("FABLE_API_KEY", "")
         self.model = model or os.environ.get("FABLE_MODEL", "claude-fable-5-2")
         self.base_url = (base_url or os.environ.get("FABLE_BASE_URL", "https://api.anthropic.com")).rstrip("/")
@@ -79,7 +79,7 @@ class AnthropicBackend:
         return {"type": "image", "source": {"type": "base64", "media_type": media, "data": b64}}
 
     def ask(self, images: list[str], prompt: str) -> str:
-        """通用多图问答：返回模型原始文本（空回复自动重试）。"""
+        """通用多图问答：返回模型原始文本（空回复或思考截断自动重试）。"""
         import urllib.request
 
         content: list[dict[str, Any]] = []
@@ -88,11 +88,16 @@ class AnthropicBackend:
             if blk:
                 content.append(blk)
         content.append({"type": "text", "text": prompt})
-        body = {"model": self.model, "max_tokens": self.max_tokens,
-                "messages": [{"role": "user", "content": content}]}
+        body = {
+            "model": self.model,
+            "max_tokens": self.max_tokens,
+            "system": "你是机器人实时动作决策器。请简短思考，直接输出要求的单行 JSON，禁止输出多余解释或代码块。",
+            "messages": [{"role": "user", "content": content}],
+        }
         headers = {"content-type": "application/json", "x-api-key": self.api_key,
                    "anthropic-version": "2023-06-01"}
-        for attempt in range(3):
+        last_think = ""
+        for attempt in range(max(1, self.retries + 1)):
             try:
                 req = urllib.request.Request(f"{self.base_url}/v1/messages",
                                              data=json.dumps(body).encode(), headers=headers)
@@ -101,15 +106,18 @@ class AnthropicBackend:
                 text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
                 if text.strip():
                     return text
-                # 兼容 thinking 模型：text 被 thinking 挤占时，从 thinking 内容里取 JSON
+                # 兼容 thinking 模型：仅当 thinking 里已经包含完整 JSON 对象时才直接采用，
+                # 否则说明思考过长被截断，继续触发重试而非立刻返回半截思考散文。
                 think = "".join(b.get("thinking", "") for b in data.get("content", [])
                                 if b.get("type") in ("thinking", "redacted_thinking"))
                 if think.strip():
-                    return think
+                    last_think = think
+                    if "{" in think and "}" in think:
+                        return think
             except Exception:
                 pass
             time.sleep(0.5 * (attempt + 1))
-        return ""
+        return last_think
 
 
 class OpenAICompatBackend:
@@ -130,21 +138,39 @@ class OpenAICompatBackend:
 
         content: list[dict[str, Any]] = []
         for p in images:
-            fp = Path(p)
-            if fp.exists():
-                b64 = base64.b64encode(fp.read_bytes()).decode()
-                content.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}})
+            got = prepare_image(p)
+            if got is not None:
+                b64, media = got
+                content.append({"type": "image_url", "image_url": {"url": f"data:{media};base64,{b64}"}})
         content.append({"type": "text", "text": prompt})
-        body = {"model": self.model, "max_tokens": 2500,
-                "messages": [{"role": "user", "content": content}]}
+        body = {
+            "model": self.model,
+            "max_tokens": 4096,
+            "messages": [
+                {"role": "system", "content": "你是机器人实时动作决策器。请直接输出要求的单行 JSON。"},
+                {"role": "user", "content": content},
+            ],
+        }
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        req = urllib.request.Request(f"{self.base_url}/chat/completions",
-                                     data=json.dumps(body).encode(), headers=headers)
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-            data = json.loads(resp.read().decode())
-        return data["choices"][0]["message"]["content"]
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(f"{self.base_url}/chat/completions",
+                                             data=json.dumps(body).encode(), headers=headers)
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    data = json.loads(resp.read().decode())
+                msg = data["choices"][0]["message"]
+                text = msg.get("content") or ""
+                if text.strip():
+                    return text
+                reasoning = msg.get("reasoning_content") or ""
+                if "{" in reasoning and "}" in reasoning:
+                    return reasoning
+            except Exception:
+                pass
+            time.sleep(0.5 * (attempt + 1))
+        return ""
 
 
 # --------------------------------------------------------------------------
@@ -174,6 +200,27 @@ class FrameGrabber:
                 self.receivers[name] = r
             except Exception as exc:
                 print(f"[frames] {name}:{port} 启动失败 {type(exc).__name__}: {exc}", flush=True)
+        self.depth_recorder = None
+        if bridge is not None and loop is not None and "head_cam" in dict(ports):
+            try:
+                from orca_gym.recorder.video_recorder import create_camera_recorder
+
+                props = loop.run_until_complete(bridge.get_camera_properties("head_cam"))
+                depth_port = int(getattr(props, "depth_port", 0) or 0)
+                if depth_port:
+                    self.depth_recorder = create_camera_recorder(
+                        "head_cam",
+                        "depth",
+                        depth_port,
+                        64,
+                        near_clip=float(getattr(props, "near_clip", 0.2)),
+                        far_clip=float(getattr(props, "far_clip", 1024.0)),
+                        gamma=float(getattr(props, "gamma", 1.0)),
+                    )
+                    self.depth_recorder.start()
+                    print(f"[frames] head_cam 深度流已订阅 (port {depth_port})", flush=True)
+            except Exception as exc:
+                print(f"[frames] 深度流订阅失败: {type(exc).__name__}: {exc}", flush=True)
 
     @staticmethod
     def enable_streams(bridge, loop, ports):
@@ -189,10 +236,19 @@ class FrameGrabber:
                 continue
             try:
                 loop.run_until_complete(bridge.set_streaming_enabled(name, False))
+                want_depth = name == "head_cam"
+                depth_port = None
+                if want_depth:
+                    try:
+                        props = loop.run_until_complete(bridge.get_camera_properties(name))
+                        depth_port = int(getattr(props, "depth_port", 0) or 0)
+                    except Exception:
+                        depth_port = None
                 loop.run_until_complete(
                     bridge.set_camera_properties(
-                        name, capture_rgb=True, capture_depth=False,
+                        name, capture_rgb=True, capture_depth=want_depth,
                         capture_normal=False, capture_object_color=False, color_port=port,
+                        depth_port=depth_port if want_depth and depth_port else None,
                     )
                 )
                 loop.run_until_complete(bridge.set_streaming_enabled(name, True))
@@ -226,7 +282,40 @@ class FrameGrabber:
                 time.sleep(0.02)
         return out
 
+    def grab_depth(self) -> Any:
+        """读 head_cam 最新深度帧，还原成米制（480x640 float32）；取不到返回 None。"""
+        import numpy as np
+
+        if self.depth_recorder is None:
+            return None
+        try:
+            import av
+
+            idx = self.depth_recorder.get_latest_simulate_index()
+            if idx is None or idx < 0:
+                return None
+            entry = self.depth_recorder.get_frame(idx)
+            if entry is None:
+                return None
+            codec = av.CodecContext.create("h264", "r")
+            for frame in codec.decode(av.Packet(entry.nal_data)):
+                yuv = frame.to_ndarray(format="yuv420p")
+                y = yuv[:480, :640].astype(np.float32) / 255.0
+                near = float(self.depth_recorder.near_clip)
+                far = float(self.depth_recorder.far_clip)
+                gamma = float(self.depth_recorder.gamma)
+                meters = near - 1.0 + np.exp(np.power(np.clip(y, 0, 1), 1.0 / gamma) * np.log(far - near + 1.0))
+                return meters
+        except Exception:
+            return None
+        return None
+
     def close(self):
+        if self.depth_recorder is not None:
+            try:
+                self.depth_recorder.stop()
+            except Exception:
+                pass
         for r in self.receivers.values():
             try:
                 r.stop(save_pending=False)

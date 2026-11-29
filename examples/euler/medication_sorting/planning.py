@@ -375,22 +375,32 @@ def plan_motion(scene, arm, position, rotation, qpos, *, target=None, carried=No
     """Convert one world-space hand target into a collision-checked joint path."""
     binding = scene.arms[arm]
 
-    def valid_full(candidate):
+    def valid_with_tol(candidate, tol):
         return scene.collision_free(
             candidate,
             arm,
             target=target,
             allow_target_contact=allow,
             carried=carried,
-            penetration_tolerance=0.001,
+            penetration_tolerance=tol,
         ) and servo_bias_feasible(scene, arm)
 
+    def valid_full(candidate):
+        return valid_with_tol(candidate, 0.001)
+
     goal = solve_ik(scene, arm, position, rotation, qpos, valid=valid_full, attempts=150, random_seed=seed)
+
+    # 若起点指尖已与相邻物体发生 1~4.5mm 轻微擦碰（常见于紧密排布物体的抓取后抬升/微调撤离），
+    # 严格 1mm 起点校验会把机械臂锁死在原地无法抬起脱离；此处仅在起点存在轻微擦碰且终点严格无碰撞时，
+    # 允许脱离段使用略放宽的擦碰容差（上限 4.5mm），严禁终点进入碰撞。
+    path_tol = 0.001
+    if not valid_full(qpos) and valid_with_tol(qpos, 0.0045):
+        path_tol = 0.0045
 
     def valid(part):
         full = qpos.copy()
         full[binding.qpos_ids] = part
-        return valid_full(full)
+        return valid_with_tol(full, path_tol)
 
     return plan_joint_path(
         qpos[binding.qpos_ids], goal[binding.qpos_ids], binding.lower, binding.upper, valid, seed=seed
