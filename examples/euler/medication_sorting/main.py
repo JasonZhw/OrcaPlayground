@@ -349,7 +349,7 @@ def _load_scene(endpoint):
 
 def _short_path(path: str) -> str:
     """把 OrcaLab 的临时路径缩成便于阅读的形式。"""
-    return f"{Path(path).name}  —  MuJoCo 场景描述文件"
+    return f"{Path(path).name}  —  OrcaLab 场景描述文件"
 
 
 def _detect_configured_backends() -> list[tuple[str, str]]:
