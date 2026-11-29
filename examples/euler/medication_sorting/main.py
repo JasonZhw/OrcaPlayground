@@ -352,21 +352,30 @@ def _short_path(path: str) -> str:
     return f"{Path(path).name}  —  OrcaLab 场景描述文件"
 
 
+def _is_configured_key(val: str) -> bool:
+    v = (val or "").strip()
+    if not v:
+        return False
+    low = v.lower()
+    return not ("你的" in v or "xxxx" in low or "your_key" in low or "your-key" in low)
+
+
 def _detect_configured_backends() -> list[tuple[str, str]]:
-    """检查当前环境变量 / .env 中已配置了哪些视觉大模型后端，不强制要求 Fable。
+    """检查当前环境变量 / .env 中已配置了哪些视觉大模型后端，不强制要求 Fable（自动忽略示例占位符）。
 
     返回 [(backend_name, key_source_desc), ...]，按常用优先级排序。
     """
     found: list[tuple[str, str]] = []
-    if os.environ.get("FABLE_API_KEY", "").strip():
+    if _is_configured_key(os.environ.get("FABLE_API_KEY", "")):
         found.append(("anthropic", "FABLE_API_KEY"))
-    elif os.environ.get("ANTHROPIC_API_KEY", "").strip():
+    elif _is_configured_key(os.environ.get("ANTHROPIC_API_KEY", "")):
         found.append(("anthropic", "ANTHROPIC_API_KEY"))
-    if os.environ.get("DEEPSEEK_API_KEY", "").strip():
+    if _is_configured_key(os.environ.get("DEEPSEEK_API_KEY", "")):
         found.append(("deepseek", "DEEPSEEK_API_KEY"))
     if os.environ.get("OPENAI_BASE_URL", "").strip() and os.environ.get("OPENAI_MODEL", "").strip():
-        src = "OPENAI_API_KEY+OPENAI_BASE_URL" if os.environ.get("OPENAI_API_KEY", "").strip() else "OPENAI_BASE_URL"
-        found.append(("openai", src))
+        if not os.environ.get("OPENAI_API_KEY", "").strip() or _is_configured_key(os.environ.get("OPENAI_API_KEY", "")):
+            src = "OPENAI_API_KEY+OPENAI_BASE_URL" if _is_configured_key(os.environ.get("OPENAI_API_KEY", "")) else "OPENAI_BASE_URL"
+            found.append(("openai", src))
     return found
 
 
