@@ -111,12 +111,14 @@
 git clone -b handoff/medication-sorting https://github.com/JasonZhw/OrcaPlayground.git
 cd OrcaPlayground
 
-# 2. 创建并激活 Conda 环境
-conda create -n orcalab python=3.12 -y
+# 2. 安装项目运行依赖（以下两种方式任选其一即可）
+# 方式 1（推荐）：直接复用已安装 OrcaLab 的 orcalab 环境（依赖版本已严格对齐，不会覆盖或影响 OrcaLab）
 conda activate orcalab
-
-# 3. 安装本项目依赖（注意：orca_gym 请使用随 OrcaLab 本地安装好的版本，不要单独用 pip 覆盖）
 pip install -r examples/euler/medication_sorting/requirements.txt
+
+# 方式 2（可选）：若希望与 OrcaLab 客户端环境完全隔离，可新建独立虚拟环境
+conda create -n med_agent python=3.12 -y && conda activate med_agent
+pip install orca-gym==26.9.1 websockets -r examples/euler/medication_sorting/requirements.txt
 ```
 
 **② 安装 OrcaLab、订阅 4 个资产包并导入场景**
