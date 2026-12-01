@@ -1,7 +1,8 @@
 name: orca
 channels:
-  - defaults
+  - conda-forge
+  - nodefaults
 dependencies:
   - python=3.12.3
   - pip
-  - ffmpeg
+  - 'ffmpeg=*=gpl*'  # Includes the libx264 H.264 encoder.
