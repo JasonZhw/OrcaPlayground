@@ -179,6 +179,18 @@ python reproduce.py download tokenizer --destination models/tokenizer
 python reproduce.py prepare-scene
 ```
 
+如果刚才的公开策略包下载慢或超时，可改用第三方 HF-Mirror。只替换策略包
+下载命令，后续仍用官网登录和下载 PaliGemma tokenizer。
+
+```bash
+HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
+  python reproduce.py download checkpoint --destination models/pi05-025000
+```
+
+这两个变量仅对该命令生效，镜像下载不需要提供 Hugging Face token。
+下载脚本仍会核对固定版本、文件大小和权重 SHA-256。
+如果镜像失败，保留目标目录并重试原官网命令。
+
 在有显示环境的终端启动空白 Studio：
 
 ```bash
@@ -239,6 +251,13 @@ python reproduce.py prepare-train \
   --output-dir outputs/train-v9 --config-out generated_train_config.json
 python reproduce.py train \
   --config-path generated_train_config.json --tokenizer models/tokenizer
+```
+
+若公开的 200 条示范数据从官网下载慢或超时，可只替换上面第一条数据下载命令：
+
+```bash
+HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
+  python reproduce.py download raw --destination data/raw_v9
 ```
 
 转换将验证全部 200 条成功示范、277084 帧、50Hz 及视频/状态/动作逐帧一致。
