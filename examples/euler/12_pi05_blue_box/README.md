@@ -60,7 +60,7 @@ cd OrcaPlayground/examples/euler/12_pi05_blue_box
 ### 推荐：分步安装，直接查看进度
 
 第一次安装先创建环境。环境文件从 conda-forge 安装 Python、pip 和带 `libx264`
-编码器的 FFmpeg。PyTorch 在后续步骤单独安装。
+编码器的 FFmpeg 7.x，与项目固定的 TorchCodec 0.7.0 兼容。PyTorch 在后续步骤单独安装。
 
 ```bash
 conda env create -f environment.yml
@@ -84,7 +84,7 @@ ffmpeg -hide_banner -encoders | awk '$2 == "libx264"'
 conda-forge 的 GPL 构建，再激活环境并重复检查：
 
 ```bash
-conda install -n orca -c conda-forge 'ffmpeg=*=gpl*'
+conda install -n orca -c conda-forge 'ffmpeg=7.*=gpl*'
 conda activate orca
 ffmpeg -hide_banner -encoders | awk '$2 == "libx264"'
 ```
