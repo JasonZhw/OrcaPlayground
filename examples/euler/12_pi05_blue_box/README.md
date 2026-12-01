@@ -59,7 +59,8 @@ cd OrcaPlayground/examples/euler/12_pi05_blue_box
 
 ### 推荐：分步安装，直接查看进度
 
-第一次安装先创建环境。这一步只安装 Python、pip 和 FFmpeg，不会下载 PyTorch：
+第一次安装先创建环境。环境文件从 conda-forge 安装 Python、pip 和带 `libx264`
+编码器的 FFmpeg。PyTorch 在后续步骤单独安装。
 
 ```bash
 conda env create -f environment.yml
@@ -69,6 +70,25 @@ conda activate orca
 看到 `To activate this environment, use conda activate orca` 表示环境已创建完成。
 Conda 的新版本提醒不是安装错误，无需为这条提醒升级 Conda。
 已有 `orca` 环境时，跳过创建命令，直接执行 `conda activate orca`。
+
+采集和闭环评估使用 `libx264` 将双相机画面写入 `cameras.mp4`。
+在运行仿真的终端检查 FFmpeg 路径和编码器：
+
+```bash
+command -v ffmpeg
+ffmpeg -hide_banner -encoders | awk '$2 == "libx264"'
+```
+
+第二条命令应输出 `libx264` 对应的一行。若找不到 FFmpeg、检查没有输出，
+或录像时报 `Unknown encoder 'libx264'`，给已有的 `orca` 环境安装
+conda-forge 的 GPL 构建，再激活环境并重复检查：
+
+```bash
+conda install -n orca -c conda-forge 'ffmpeg=*=gpl*'
+conda activate orca
+ffmpeg -hide_banner -encoders | awk '$2 == "libx264"'
+```
+
 以下命令逐条运行，每条成功后再运行下一条：
 
 ```bash
