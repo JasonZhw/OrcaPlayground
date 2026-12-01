@@ -5,4 +5,4 @@ channels:
 dependencies:
   - python=3.12.3
   - pip
-  - 'ffmpeg=*=gpl*'  # Includes the libx264 H.264 encoder.
+  - 'ffmpeg=7.*=gpl*'  # Includes the libx264 H.264 encoder.
