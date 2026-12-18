@@ -28,7 +28,7 @@
 OrcaLab/OrcaGym 26.9.1，MuJoCo 3.12.0，SciPy 1.16.2。
 cuRobo 固定 `78fd485fa82d9b9a063fb4985e371814587e666a`，
 使用 `MotionPlanner` / `MotionPlannerCfg`，不是旧的 `MotionGen` 示例 API。
-需要 CUDA 编译工具链；相机依赖 OrcaStudio 图形引擎及资源订阅。
+需要 CUDA 编译工具链；相机依赖 OrcaLab 图形引擎及资源订阅。
 FFmpeg/ffprobe 用于原录像的解码、采集录像编码与帧数校验。
 
 复现检查在名为 `orca` 的克隆仿真环境中执行，Python 3.12.14。

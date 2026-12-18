@@ -11,7 +11,7 @@
 |---|--------|-----|------|
 | 1 | YAML 解析正确 | `parse_yaml(path)` | SceneSpec 含 world/actors |
 | 2 | SceneSpec → add_actor 链路 | `build_scene_from_yaml` | Actor 按配置 spawn |
-| 3 | publish_scene 后 Studio 可见 | `scene.publish_scene()` | 视口渲染场景 |
+| 3 | publish_scene 后 OrcaLab 可见 | `scene.publish_scene()` | 视口渲染场景 |
 | 4 | 材质应用 | `scene.set_material_info` | YAML 中带 material 的 actor 变色 |
 | 5 | 物理仿真 | `env.sim_config.gravity` + `env.step` | 方块自由落体 |
 
@@ -101,7 +101,7 @@ python examples/scene_building/02_scene/05_scene_from_yaml/run_scene_from_yaml.p
 
 **流程**：
 1. 解析 YAML → SceneSpec → ActorCollector
-2. `spawn_all` + `publish_scene` —— spawn 到 Studio（编辑模式）
+2. `spawn_all` + `publish_scene` —— spawn 到 OrcaLab（编辑模式）
 3. 对带 material 的 actor 调用 `set_material_info`
 4. 在 OrcaLab 中点击「运行」按钮进入运行模式（MuJoCo 初始化）
 5. 脚本自动重试创建 Euler env，拉取已 spawn 的场景 MJCF
@@ -155,7 +155,7 @@ ActorCollector
   ↓ spawn_all(scene)
 scene.add_actor(...) × N
   ↓ scene.publish_scene()
-Studio MJCF 重建
+OrcaLab MJCF 重建
   ↓ env.reset()
 MuJoCo 物理仿真
 ```

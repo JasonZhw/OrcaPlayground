@@ -53,7 +53,7 @@ python examples/scene_building/02_scene/04_outdoor_terrain/run_outdoor_terrain.p
 ```
 
 **流程**：
-1. spawn 地形 + 球体到 Studio（编辑模式）
+1. spawn 地形 + 球体到 OrcaLab（编辑模式）
 2. 在 OrcaLab 中点击「运行」按钮进入运行模式（MuJoCo 初始化）
 3. 脚本自动重试创建 Euler env，拉取已 spawn 的场景
 4. `env.step(action)` 循环步进物理，`env.render()` 推送到视口
@@ -101,7 +101,7 @@ specs = [
 ]
 for name, path, pos in specs:
     scene.add_actor(_make_actor(name, path, pos))
-# 统一 publish_scene 触发 Studio 重建 MJCF
+# 统一 publish_scene 触发 OrcaLab 重建 MJCF
 scene.publish_scene()
 ```
 

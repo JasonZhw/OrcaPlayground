@@ -8,7 +8,7 @@
 | `configs/visual_resources.json` | 四个视觉包的名称与内容版本固定状态；未知哈希保留为空 |
 | `configs/train_config.saved.json` | 原始完整训练配置，保持原文件字节 |
 | `configs/input_files.sha256.json` | 七份原始训练材料的 SHA256 |
-| `assets/scene_v9.json` | OrcaStudio V9 布局及包引用 |
+| `assets/scene_v9.json` | OrcaLab V9 布局及包引用 |
 | `assets/scene_contact_v9.xml` | 完整 MuJoCo 接触场景 |
 | `assets/scene_single_target_v9.xml` | 保留的固定底座场景参考；运行时重新构建 |
 | `assets/*.stl` | 原场景夹爪的九个网格 |
@@ -33,6 +33,9 @@
 | `tests/` | 配方、预处理、放置判据、限幅记录核验、依赖与相机生命周期测试 |
 | `docs/ACCEPTANCE.md` | 安装、闭环评测、证据发布及重新训练的分阶段验收流程 |
 
+`scripts/start_studio.py`、`python reproduce.py studio` 和 `studio_bridge()` 中的
+`studio` 是现有文件名、命令或 API 标识，使用时保留原样；产品名称统一为 OrcaLab。
+
 不收录原机器连接脚本、个人运行日志、云盘同步清理程序。
 Hugging Face 数据和权重保留在原仓库，由下载脚本获取。
-OrcaStudio 的纹理、可视模型和引擎包通过资源系统同步，不包含在这些物理 XML 中。
+OrcaLab 的纹理、可视模型和引擎包通过资源系统同步，不包含在这些物理 XML 中。

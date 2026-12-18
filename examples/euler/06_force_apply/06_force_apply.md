@@ -1,6 +1,6 @@
 # 第 6 课：外力应用与状态设置 — G1 推力/摩擦/接触力/mocap 位姿写入在线验证
 
-> 阶段四（P4）在线端到端验证第 2 课。本课验证 G1 人形机器人在 OrcaStudio/OrcaLab 真实仿真中
+> 阶段四（P4）在线端到端验证第 2 课。本课验证 G1 人形机器人在 OrcaLab 真实仿真中
 > 的外力应用与状态设置 API（R 类规则）运行正确。
 
 ---
@@ -58,10 +58,10 @@
 - ✅ 步骤 0（总体框架搭建）已完成
 - ✅ 步骤 1（Lesson 5 状态查询）已完成
 - ✅ conda `orca` 环境可用
-- ✅ OrcaStudio/OrcaLab 已启动，并加载含 1 个 G1 机器人的关卡
+- ✅ OrcaLab 已启动，并加载含 1 个 G1 机器人的关卡
 - ✅ 场景已导入 `g1_29dof_camera.xml`（含 `TestMocapAnchor` mocap body、
   `manipulation_box` 及 `anchor_box_weld` 等约束）
-- ✅ Studio 中已点击「运行」启动仿真
+- ✅ OrcaLab 中已点击「运行」启动仿真
 
 > 环境搭建详见 [00_setup.md](../00_setup.md)。
 
@@ -69,9 +69,9 @@
 
 ## 3. 操作步骤（5 步手工验证流程）
 
-### 步骤 1（人工）：启动 OrcaStudio/OrcaLab 并加载 G1 关卡
+### 步骤 1（人工）：启动 OrcaLab 并加载 G1 关卡
 
-1. 打开 OrcaStudio/OrcaLab
+1. 打开 OrcaLab
 2. 资产搜索 `g1`，拖入 1 台 G1 人形机器人（导入 `g1_29dof_camera.xml`）
 3. 确认场景含 `manipulation_box` 与 `TestMocapAnchor`
 4. 点击「运行」启动仿真
@@ -85,7 +85,7 @@ conda activate orca
 # 默认连接 127.0.0.1:50051
 python examples/euler/06_force_apply/force_apply.py
 
-# 指定 Studio 地址
+# 指定 OrcaLab 地址
 python examples/euler/06_force_apply/force_apply.py --addr 192.168.1.100:50051
 ```
 
@@ -101,9 +101,9 @@ python examples/euler/06_force_apply/force_apply.py --addr 192.168.1.100:50051
 - step 50：`clear_all_forces` 全清 + `set_geom_friction` 烟雾测试
 - step 70：`set_mocap_pos_and_quat` 写入 + 回读验证
 - step 90：验证 weld 约束驱动 box 跟随 mocap
-- 每 20ms 调用 `render()` 同步到 Studio 视口
+- 每 20ms 调用 `render()` 同步到 OrcaLab 视口
 
-### 步骤 4（人工）：观察 Studio 视口
+### 步骤 4（人工）：观察 OrcaLab 视口
 
 | 时刻 | 观察提示 | 预期画面 |
 |------|---------|---------|
@@ -126,19 +126,19 @@ python examples/euler/06_force_apply/force_apply.py --addr 192.168.1.100:50051
 ### 4.1 控制台输出示例
 
 ```
-[OBSERVE] start: 请在 Studio 视口观察 G1 初始姿态：应站立在地面上
+[OBSERVE] start: 请在 OrcaLab 视口观察 G1 初始姿态：应站立在地面上
   [PASS] contact_exists: actual=25, expected=>=1 G1 站立时与地面有接触
   [PASS] contact_normal_force: actual=109931.9N, expected=> 50N query_contact_force 返回显著法向力（G1 足部触地）
-  [OBSERVE] force_applied: Studio 视口：G1 应被向上抬起（pelvis 施加 500N 向上力）
+  [OBSERVE] force_applied: OrcaLab 视口：G1 应被向上抬起（pelvis 施加 500N 向上力）
   [PASS] force_lift_pelvis: actual=1.1777 (before=0.7864), expected=>0.7964 施力后 pelvis 上升 > 1cm
   [PASS] xfrc_recorded: actual=[0.0, 0.0, 500.0], expected=non-zero xfrc_applied 记录了施加的力
-  [OBSERVE] force_cleared: Studio 视口：清力后 G1 应自由落体回落
+  [OBSERVE] force_cleared: OrcaLab 视口：清力后 G1 应自由落体回落
   [PASS] xfrc_cleared: actual=[0.0, 0.0, 0.0], expected=zeros clear_body_force 后 xfrc 归零
   [PASS] clear_all_forces: actual=all zero, expected=all zero clear_all_forces 清除全部 body 外力
   [PASS] set_geom_friction_ok: actual=g1_29dof_camera_usda__geom_2_..., expected=no error set_geom_friction 调用成功（写入 geom_friction）
   [PASS] mocap_pos_readback: atol=1e-06 set_mocap_pos_and_quat 写入位置后回读一致
   [PASS] mocap_quat_readback: atol=1e-06 set_mocap_pos_and_quat 写入四元数后回读一致
-  [OBSERVE] mocap_box_follow: Studio 视口：manipulation_box 应跟随 mocap 移动到目标位置 [0.7, 0, 0.5]
+  [OBSERVE] mocap_box_follow: OrcaLab 视口：manipulation_box 应跟随 mocap 移动到目标位置 [0.7, 0, 0.5]
   [PASS] mocap_drives_box_via_weld: atol=0.05 weld 约束驱动 manipulation_box 跟随 mocap 目标位置
 
 ============================================================
@@ -194,7 +194,7 @@ python examples/euler/06_force_apply/force_apply.py --addr 192.168.1.100:50051
 1. 确认场景已导入 `g1_29dof_camera.xml`（含 `anchor_box_weld` 约束）
 2. 确认 mocap body 名称为 `f"{agent}_TestMocapAnchor"`（带 agent 前缀）
 3. 确认 box 名称为 `f"{agent}_manipulation_box"`
-4. 检查 weld 约束在 Studio 中是否 active
+4. 检查 weld 约束在 OrcaLab 中是否 active
 
 ### Q3：`xfrc_recorded` / `xfrc_cleared` 失败
 
@@ -215,7 +215,7 @@ python examples/euler/06_force_apply/force_apply.py --addr 192.168.1.100:50051
 
 ### Q5：gRPC 连接失败
 
-**原因**：OrcaStudio/OrcaLab 未启动或地址不对。
+**原因**：OrcaLab 未启动或地址不对。
 
 **解决**：参考 [00_setup.md](../00_setup.md) 第 6 节连通性排查。
 

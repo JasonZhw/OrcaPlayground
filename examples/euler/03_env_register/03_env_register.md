@@ -2,7 +2,7 @@
 
 > 阶段三（P3B）环境注册课。对照第 2 课（直接 ``Env(...)`` 构造），演示通过
 > `gym.register` + `gym.make` 启动 Euler 仿真的标准 Gymnasium 流程。本课为
-> 在线模式（连接 OrcaStudio/OrcaLab），聚焦生产环境必备能力：env ID 注册、
+> 在线模式（连接 OrcaLab），聚焦生产环境必备能力：env ID 注册、
 > entry_point 动态导入、幂等性管理。
 
 ---
@@ -24,8 +24,8 @@
 ## 2. 前置条件
 
 - ✅ conda `orca` 环境可用
-- ✅ OrcaStudio/OrcaLab 已启动，并加载 pendulum 场景（`simple_pendulum.xml`）
-- ✅ Studio 中已点击「运行」启动仿真，gRPC 监听 `localhost:50051`
+- ✅ OrcaLab 已启动，并加载 pendulum 场景（`simple_pendulum.xml`）
+- ✅ OrcaLab 中已点击「运行」启动仿真，gRPC 监听 `localhost:50051`
 
 ---
 
@@ -52,9 +52,9 @@ examples/euler/03_env_register/
 
 ## 4. 运行步骤
 
-### 步骤 1（人工）：启动 OrcaStudio/OrcaLab 并加载 pendulum 场景
+### 步骤 1（人工）：启动 OrcaLab 并加载 pendulum 场景
 
-1. 打开 OrcaStudio/OrcaLab
+1. 打开 OrcaLab
 2. 资产搜索 `pendulum` 或导入 `examples/euler/assets/scenes/simple_pendulum.xml`
 3. 点击「运行」启动仿真
 
@@ -67,14 +67,14 @@ conda activate orca
 # 默认在线模式，RTF=1.0 实时同步，200 步
 python examples/euler/03_env_register/run_env_register.py
 
-# 指定 Studio 地址
+# 指定 OrcaLab 地址
 python examples/euler/03_env_register/run_env_register.py --addr 192.168.1.100:50051
 
 # 增加仿真步数
 python examples/euler/03_env_register/run_env_register.py --steps 1000
 ```
 
-### 步骤 3（人工）：观察 Studio 视口
+### 步骤 3（人工）：观察 OrcaLab 视口
 
 - `[2/5]` 阶段控制台输出关卡结构诊断（joints / bodies 列表）
 - `[4/5]` reset 后视口应显示摆杆初始状态
@@ -110,7 +110,7 @@ python examples/euler/03_env_register/run_env_register.py --steps 1000
       第二次 make 成功，spec.id = EulerPendulumRegister-OrcaGym-localhost-50051-000
 [4/5] env.reset() 进入仿真态
       obs.shape = (3,), obs = [ 0.995 -0.1    0.  ]
-      → Studio 视口应显示摆杆初始状态
+      → OrcaLab 视口应显示摆杆初始状态
 [5/5] 步进渲染循环（200 步，随机动作，RTF=1.0）
   step 50/200: reward=-0.1234, time=0.5000
   step 100/200: reward=-0.2345, time=1.0000
@@ -147,7 +147,7 @@ python examples/euler/03_env_register/run_env_register.py --steps 1000
 | `max_episode_steps` | register 时声明截断阈值，gymnasium 自动包 `TimeLimit` |
 | `env.spec` | gymnasium 注册信息（id、kwargs 等），来自 registry 而非 env 本身 |
 | `env.unwrapped` | 剥离所有包装器（如 TimeLimit），拿到原生 `RegisterEulerEnv` |
-| joint 名前缀 | OrcaStudio 在线模式可能在 joint 名前加 USD 路径前缀（如 `simple_pendulum_usda_1_hinge`），需后缀匹配 |
+| joint 名前缀 | OrcaLab 在线模式可能在 joint 名前加 USD 路径前缀（如 `simple_pendulum_usda_1_hinge`），需后缀匹配 |
 
 ### 代码解析
 
@@ -158,7 +158,7 @@ gym.register(
     entry_point="register_env:RegisterEulerEnv",  # gymnasium 动态 import
     kwargs={
         "orcagym_addr": orcagym_addr,
-        "skip_grpc_load": False,                # 在线模式：连接 OrcaStudio
+        "skip_grpc_load": False,                # 在线模式：连接 OrcaLab
         "render_mode": "human",
     },
     max_episode_steps=MAX_EPISODE_STEPS,
@@ -183,7 +183,7 @@ env = gym.make(env_id)
 
 | 参数 | 默认值 | 说明 |
 |------|--------|------|
-| `--addr` | `localhost:50051` | OrcaStudio/OrcaLab gRPC 地址 |
+| `--addr` | `localhost:50051` | OrcaLab gRPC 地址 |
 | `--steps` | `200` | 仿真步数 |
 | `--time-step` | `0.002` | 物理时间步长（秒） |
 | `--frame-skip` | `5` | 每个动作执行的物理步数 |
@@ -194,10 +194,10 @@ env = gym.make(env_id)
 
 ### Q1：gRPC 连接失败 / 超时
 
-**原因**：OrcaStudio/OrcaLab 未启动或地址不对。
+**原因**：OrcaLab 未启动或地址不对。
 
 **解决**：
-1. 确认 OrcaStudio/OrcaLab 已启动并监听 `localhost:50051`
+1. 确认 OrcaLab 已启动并监听 `localhost:50051`
 2. 确认场景中已加载 pendulum 模型
 3. 确认 `--addr` 参数正确
 
@@ -226,11 +226,11 @@ python examples/euler/03_env_register/run_env_register.py
 
 ### Q4：诊断输出 `⚠ 警告: nu=0（无执行器）` 或未找到 hinge joint
 
-**原因**：OrcaStudio 加载的关卡不是标准 `simple_pendulum`（无 motor
+**原因**：OrcaLab 加载的关卡不是标准 `simple_pendulum`（无 motor
 执行器，或 joint 名既非 `hinge` 也无 `_hinge` 后缀）。
 
 **解决**：
-1. 确认 Studio 已加载 `simple_pendulum.xml`（含 motor 执行器）
+1. 确认 OrcaLab 已加载 `simple_pendulum.xml`（含 motor 执行器）
 2. 查看 `[2/5]` 阶段输出的 joints 列表，确认实际 joint 名
 3. 关卡含额外 body（nq>1）是可接受的——代码会按后缀 `_hinge`
    自动定位摆杆 joint

@@ -12,7 +12,7 @@
 - 初始模型和tokenizer：`lerobot/pi05_base`、
   `google/paligemma-3b-pt-224`，遵循各自模型仓库的访问和使用条款。
 - 场景XML、标定、夹爪网格来自本V9采集工程；可视资源标识列在布局中。
-  OrcaLab/OrcaStudio包的分发与使用按平台及对应资产条款执行，
+  OrcaLab包的分发与使用按平台及对应资产条款执行，
   本仓库的代码许可不替代第三方资产许可。
 
 固定revision、源文件哈希和运行环境分别记录在 `configs/` 与 `reference/training/`。

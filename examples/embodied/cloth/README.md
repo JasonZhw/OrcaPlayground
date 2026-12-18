@@ -9,7 +9,7 @@ MuJoCo 刚体经 OrcaLink 与 XPBD 布料耦合。
 | 命令 | 配置 | 用途 |
 |------|------|------|
 | `python run_cloth_sim.py` | `cloth_sim_config.phase1_slide.json`（默认） | phase1 本地 MuJoCo + OrcaLink |
-| `python run_cloth_sim.py --config cloth_sim_config.NursingHome_g1_omnipicker.json` | 养老院 G1 联调配置 | P2.3c 全链路（需 Studio Play + OrcaGym） |
+| `python run_cloth_sim.py --config cloth_sim_config.NursingHome_g1_omnipicker.json` | 养老院 G1 联调配置 | P2.3c 全链路（需 OrcaLab Play + OrcaGym） |
 
 OrcaLab 菜单入口：`.orcalab/config.toml` 中 `run_cloth_sim`。
 

@@ -27,14 +27,16 @@ hf auth login
 python reproduce.py download checkpoint --destination models/pi05-025000
 python reproduce.py download tokenizer --destination models/tokenizer
 python reproduce.py prepare-scene
-python reproduce.py studio
+orcalab . --layout blank
 ```
 
 按 [SCENE_AND_COLLECTION.md](SCENE_AND_COLLECTION.md) 同步四个视觉包。
-在第二个同环境终端执行：
+在编辑状态选择“文件 → 打开布局”，打开 `assets/scene_v9.json`，
+检查物品与相机。通过“运行 → 开始模拟”选择
+“无仿真程序（手动启动）”并启动仿真。
+保持 OrcaLab 及启动终端运行，在第二个同环境终端进入本示例目录执行：
 
 ```bash
-python reproduce.py studio --load
 python reproduce.py check-scene --output outputs/scene-check
 ```
 

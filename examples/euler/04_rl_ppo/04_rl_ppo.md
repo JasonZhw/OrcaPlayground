@@ -11,8 +11,8 @@
 | # | 验证点 | 期望 |
 |---|--------|------|
 | 1 | 训练（离线 VecEnv 并发） | reward 从 -2500 趋近 0（摆杆学会保持直立） |
-| 2 | 评估默认 online | Studio 视口实时显示智能体行为 |
-| 3 | Studio 未启动自动退化 | 离线无头，评估指标正常计算 |
+| 2 | 评估默认 online | OrcaLab 视口实时显示智能体行为 |
+| 3 | OrcaLab 未启动自动退化 | 离线无头，评估指标正常计算 |
 | 4 | RTF 同步 | 在线渲染时仿真时间 ≈ 真实时间 |
 
 > 训练默认**离线无头**（SubprocVecEnv 多进程并行仿真，最高效），评估默认 online（单 env 可视化）。
@@ -24,8 +24,8 @@
 
 - ✅ conda `orca` 环境可用，已安装 `stable-baselines3`
 - ✅ `orca_gym` 包已安装
-- ✅ **训练**：不需要 OrcaStudio/OrcaLab（离线）
-- ✅ **评估 online**：需要 OrcaStudio/OrcaLab + pendulum 场景
+- ✅ **训练**：不需要 OrcaLab（离线）
+- ✅ **评估 online**：需要 OrcaLab + pendulum 场景
 
 ---
 
@@ -73,7 +73,7 @@ python examples/euler/04_rl_ppo/train_ppo.py --n-envs 1 --total-timesteps 20000
 ### 4.2 评估
 
 ```bash
-# 评估（默认 online human，Studio 未启动自动退化离线）
+# 评估（默认 online human，OrcaLab 未启动自动退化离线）
 python examples/euler/04_rl_ppo/train_ppo.py --eval --eval-episodes 5
 
 # 评估时强制离线无头
@@ -135,7 +135,7 @@ python examples/euler/04_rl_ppo/train_ppo.py --eval --rtf 0
 **通过条件**：
 - ✅ 训练 100k 步后 `mean_reward` 趋近 0（典型 -0.4 ~ -1.0）
 - ✅ 评估 `mean_reward` 为小负值（< -5），摆杆基本直立
-- ✅ Studio 视口显示摆杆保持平衡
+- ✅ OrcaLab 视口显示摆杆保持平衡
 
 ---
 
@@ -178,7 +178,7 @@ reward = -(theta² + 0.1 * theta_dot² + 0.001 * action²)
 
 | 参数 | 默认值 | 说明 |
 |------|--------|------|
-| `--addr` | `localhost:50051` | OrcaStudio/OrcaLab gRPC 地址 |
+| `--addr` | `localhost:50051` | OrcaLab gRPC 地址 |
 | `--no-skip-grpc` | `False` | 启用 gRPC（默认离线模式） |
 | `--time-step` | `0.002` | 物理时间步长（秒） |
 | `--frame-skip` | `5` | 每个动作执行的物理步数 |
@@ -252,10 +252,10 @@ python examples/euler/04_rl_ppo/train_ppo.py --total-timesteps 100000
 
 ### Q4：评估时 gRPC 连接超时
 
-**原因**：Studio 未启动。
+**原因**：OrcaLab 未启动。
 
-**说明**：脚本内置 `_probe_studio()` 探测，Studio 不可达时自动退化到离线无头
-评估，指标照常计算。如需可视化，请先启动 Studio 并加载 pendulum 场景。
+**说明**：脚本内置 `_probe_studio()` 探测，OrcaLab 不可达时自动退化到离线无头
+评估，指标照常计算。如需可视化，请先启动 OrcaLab 并加载 pendulum 场景。
 
 ### Q5：`BrokenPipeError` / 子进程异常退出（n_envs 过大）
 

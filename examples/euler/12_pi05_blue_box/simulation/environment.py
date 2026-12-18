@@ -1,4 +1,4 @@
-"""Reduced physics with name-based controls and full-model Studio rendering."""
+"""Reduced physics with name-based controls and full-model OrcaLab rendering."""
 import re
 
 import mujoco

@@ -57,7 +57,7 @@ python examples/scene_building/01_assets/01_load_mjcf_robot/run_load_mjcf_robot.
 # 自定义间距与间隔
 python examples/scene_building/01_assets/01_load_mjcf_robot/run_load_mjcf_robot.py --spacing 1.5 --interval 3
 
-# 指定 Studio 地址
+# 指定 OrcaLab 地址
 python examples/scene_building/01_assets/01_load_mjcf_robot/run_load_mjcf_robot.py --addr 192.168.1.100:50051
 ```
 

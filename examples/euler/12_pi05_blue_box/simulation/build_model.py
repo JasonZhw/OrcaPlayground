@@ -143,7 +143,7 @@ def build():
         "reduced_nu": reduced.nu, "pose_max_abs_error_m": errors,
         "collision_masks_preserved": True, "qpos_bridge_verified": True,
         "scene_joint_names": [n for n in retained if not n.startswith(ROBOT + "_")],
-        "camera_note": "Studio cameras and their body mounts retained; no camera joints removed",
+        "camera_note": "OrcaLab cameras and their body mounts retained; no camera joints removed",
     }
     candidate.replace(OUTPUT)
     report["output_sha256"] = hashlib.sha256(OUTPUT.read_bytes()).hexdigest()

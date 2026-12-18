@@ -1,6 +1,6 @@
 # 第 7 课：雅可比与 IK — G1 雅可比计算与阻尼最小二乘 IK 在线验证
 
-> 阶段四（P4）在线端到端验证第 4 课。本课验证 G1 人形机器人在 OrcaStudio/OrcaLab 真实仿真中
+> 阶段四（P4）在线端到端验证第 4 课。本课验证 G1 人形机器人在 OrcaLab 真实仿真中
 > 的雅可比计算与 IK 迭代 API 运行正确。
 
 ---
@@ -46,8 +46,8 @@
 - ✅ 步骤 1（Lesson 5 状态查询）已完成
 - ✅ 步骤 2（Lesson 6 外力应用）已完成
 - ✅ conda `orca` 环境可用
-- ✅ OrcaStudio/OrcaLab 已启动，并加载含 1 个 G1 机器人的关卡
-- ✅ Studio 中已点击「运行」启动仿真
+- ✅ OrcaLab 已启动，并加载含 1 个 G1 机器人的关卡
+- ✅ OrcaLab 中已点击「运行」启动仿真
 
 > 环境搭建详见 [00_setup.md](../00_setup.md)。
 
@@ -55,9 +55,9 @@
 
 ## 3. 操作步骤（5 步手工验证流程）
 
-### 步骤 1（人工）：启动 OrcaStudio/OrcaLab 并加载 G1 关卡
+### 步骤 1（人工）：启动 OrcaLab 并加载 G1 关卡
 
-1. 打开 OrcaStudio/OrcaLab
+1. 打开 OrcaLab
 2. 资产搜索 `g1`，拖入 1 台 G1 人形机器人
 3. 点击「运行」启动仿真
 
@@ -70,7 +70,7 @@ conda activate orca
 # 默认连接 127.0.0.1:50051
 python examples/euler/07_jacobian/jacobian_ik.py
 
-# 指定 Studio 地址
+# 指定 OrcaLab 地址
 python examples/euler/07_jacobian/jacobian_ik.py --addr 192.168.1.100:50051
 ```
 
@@ -81,7 +81,7 @@ python examples/euler/07_jacobian/jacobian_ik.py --addr 192.168.1.100:50051
 - 循环 100 个控制周期（每周期 20 物理步 = 20ms，共 2 秒仿真，按墙钟对齐 RTF=1.0）
 - step 0：pelvis 雅可比形状 + imu site 速度一致性 + IK 两阶段（见下）
 - 后续 step 1–99：零控步进（IK 已在 step 0 完成状态修改，后续机器人从抬脚姿态自由演化）
-- 每 20ms 调用 `render()` 同步到 Studio 视口
+- 每 20ms 调用 `render()` 同步到 OrcaLab 视口
 
 **step 0 的 IK 两阶段流程**：
 
@@ -90,7 +90,7 @@ python examples/euler/07_jacobian/jacobian_ik.py --addr 192.168.1.100:50051
 | 阶段 1 | 预设微蹲姿态：双膝前弯 +0.6 rad、髋前屈 -0.3 rad、踝背屈 -0.3 rad（补偿使脚底水平） | `[PAUSE] 阶段 1/2` |
 | 阶段 2 | DLS + 限位 clamp IK 迭代 80 次，左脚抬高约 10cm | `[PAUSE] 阶段 2/2` |
 
-### 步骤 4（人工）：观察 Studio 视口
+### 步骤 4（人工）：观察 OrcaLab 视口
 
 | 时刻 | 观察提示 | 预期画面 |
 |------|---------|---------|
@@ -120,14 +120,14 @@ python examples/euler/07_jacobian/jacobian_ik.py --addr 192.168.1.100:50051
 ### 4.1 控制台输出示例
 
 ```
-[OBSERVE] start: 请在 Studio 视口观察 G1 初始姿态：应站立在地面上
+[OBSERVE] start: 请在 OrcaLab 视口观察 G1 初始姿态：应站立在地面上
   [PASS] jac_shape: actual=(3, 83) (nv=83), expected=(3, nv) & nv>=35 pelvis 雅可比形状 (3, nv)，nv ≥ 35（G1 6 free + 29 关节）
   [PASS] site_vel_vs_jac: atol=0.0001 imu site 速度 = jacp_site @ data.qvel
-  [OBSERVE] preset_squat: Studio 视口：G1 进入微蹲姿态（双膝前弯，双脚底水平贴地）...
+  [OBSERVE] preset_squat: OrcaLab 视口：G1 进入微蹲姿态（双膝前弯，双脚底水平贴地）...
   [PAUSE] 阶段 1/2：已预设微蹲姿态（双脚底水平），请观察（按 Space 键继续）
   （用户按 Space 键后继续 IK）
   [PASS] ik_foot_target: atol=0.02 IK 迭代 80 次后左脚到达目标位置（抬高约 10cm）
-  [OBSERVE] ik_foot_movement: Studio 视口：左脚应自然前弯抬高约 10cm（膝盖正向弯曲，非反关节）。
+  [OBSERVE] ik_foot_movement: OrcaLab 视口：左脚应自然前弯抬高约 10cm（膝盖正向弯曲，非反关节）。
   [PAUSE] 阶段 2/2：IK 已抬起左脚，请观察（按 Space 键继续）
   （用户按 Space 键后恢复循环）
 
@@ -169,7 +169,7 @@ python examples/euler/07_jacobian/jacobian_ik.py --addr 192.168.1.100:50051
 **原因**：场景未加载完整 G1 模型，或场景扫描解析的 `agent_name` 前缀错误。
 
 **解决**：
-1. 确认 Studio 中 G1 为 29 自由度版本（`g1_29dof_camera.xml`）
+1. 确认 OrcaLab 中 G1 为 29 自由度版本（`g1_29dof_camera.xml`）
 2. 检查控制台 `agent_name` 是否解析为正确前缀（如 `g1_29dof_camera_usda`）
 3. 确认 `model.nv ≥ 35`（G1 自身 6 free + 29 关节）
 
@@ -208,7 +208,7 @@ python examples/euler/07_jacobian/jacobian_ik.py --addr 192.168.1.100:50051
 
 ### Q5：gRPC 连接失败
 
-**原因**：OrcaStudio/OrcaLab 未启动或地址不对。
+**原因**：OrcaLab 未启动或地址不对。
 
 **解决**：参考 [00_setup.md](../00_setup.md) 第 6 节连通性排查。
 

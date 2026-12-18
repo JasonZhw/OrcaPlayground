@@ -10,7 +10,7 @@ python reproduce.py audit \
   --evaluation outputs/eval-pad-10 --output outputs/eval-pad-10-audit.json
 ```
 
-每轮使用新的输出目录。运行时保持 Studio 和仿真开启，
+每轮使用新的输出目录。运行时保持 OrcaLab 和仿真开启，
 同一场景只运行一个采集或评测程序。
 
 ## 控制与成功条件

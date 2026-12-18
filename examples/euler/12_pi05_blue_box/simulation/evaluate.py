@@ -1,4 +1,4 @@
-"""Record policy-only closed-loop trials in the V9 OrcaStudio scene."""
+"""Record policy-only closed-loop trials in the V9 OrcaLab scene."""
 
 import argparse
 import fcntl

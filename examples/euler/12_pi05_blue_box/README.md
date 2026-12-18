@@ -48,7 +48,7 @@ OpenPI 官方仓库提供模型背景及图像工具。本训练入口实际使�
 目标平台为 Linux x86_64，NVIDIA CUDA 12.8、Python 3.12。
 原全参数训练设备为 RTX PRO 6000 Blackwell 96GB、24 CPU 核、177GB RAM；
 batch32 的最低显存尚未测量。cuRobo 编译需要 Git、C++ 编译器及 CUDA Toolkit。
-OrcaStudio 渲染还需要图形显示环境和对应资源包。详细版本见
+OrcaLab 渲染还需要图形显示环境和对应资源包。详细版本见
 [版本说明](docs/VERSIONS_AND_HANDOFF.md)。
 
 ```bash
@@ -191,18 +191,20 @@ HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_IMPLICIT_TOKEN=1 \
 下载脚本仍会核对固定版本、文件大小和权重 SHA-256。
 如果镜像失败，保留目标目录并重试原官网命令。
 
-在有显示环境的终端启动空白 Studio：
+在有显示环境的终端启动 OrcaLab 空白场景：
 
 ```bash
-python reproduce.py studio
+orcalab . --layout blank
 ```
 
 首次初始化完成后，按提示重新启动。登录 OrcaLab，按
 [场景与采集](docs/SCENE_AND_COLLECTION.md) 订阅并同步四个资源包。
-资源准备好后，在第二个同环境终端进入本目录：
+资源准备好后，在编辑状态选择“文件 → 打开布局”，打开
+`assets/scene_v9.json`，检查物品与相机。点击“运行 → 开始模拟”，
+选择“无仿真程序（手动启动）”并启动仿真。
+保持该终端和 OrcaLab 运行，在第二个同环境终端进入本目录：
 
 ```bash
-python reproduce.py studio --load
 python reproduce.py check-scene --output outputs/scene-check
 ```
 

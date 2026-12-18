@@ -11,25 +11,28 @@
 | Kitchenware | kitchenware | 木框 |
 | Warehouse_EmbodiedCompetition_2026Hangzhou | warehouse_embodiedcompetition_2026hangzhou | 桌子与蓝色Intel盒子 |
 
-安装OrcaLab26.9.1后，在有GPU显示的桌面启动 `python reproduce.py studio`。
+安装OrcaLab26.9.1后，在有GPU显示的桌面终端进入本示例目录，
+激活 `orca` 环境，运行 `python reproduce.py prepare-scene`，
+再运行 `orcalab . --layout blank` 打开空白场景。
 登录自己的OrcaLab账号，在资源管理界面订阅/同步以上包，
 再加载布局。布局中保留了原逻辑资源标识和相机挂载。
 访问受资源服务权限与可用性约束；本项目没有内置平台账号或授权凭据。
 现有布局未记录可视包的不可变内容哈希，因此资源更新可能影响画面。
 `configs/visual_resources.json` 提供资源清单，未知内容哈希明确为 `null`。
-资源同步并通过 `python reproduce.py studio --load` 加载布局后，
+资源同步后，在编辑状态选择“文件 → 打开布局”，打开
+`assets/scene_v9.json`，检查物品与相机。选择“运行 → 开始模拟”，
+在弹窗中选择“无仿真程序（手动启动）”并启动。
+保持 OrcaLab 运行，在第二个已激活 `orca` 的终端进入同一示例目录，
 运行 `python reproduce.py check-scene --output outputs/scene-check`，
 导出双相机初始 PNG 和场景检查 JSON，再人工对照原始采集画面。
 该命令会复位当前场景，必须在空闲实例执行；
 它不证明视觉包的内容与历史版本相同。
 
-全部资源就绪后，`python reproduce.py studio --load` 调用公共
-`load_layout(layout_path=...)` 和 `start_simulation(program_name="external")`。
-这些参数已与26.9.1的CLI帮助及公共方法签名核对。
-该命令会切换当前OrcaLab场景，应在空闲实例运行。
+加载布局、启动仿真和场景检查应在空闲实例操作；
+采集或评测期间不要切换布局、重复启动仿真或运行场景检查。
 
 物理XML包含碰撞体、质量、摩擦和夹爪网格，但不含完整纹理资源。
-离线MuJoCo几何渲染不能替代训练时的OrcaStudio相机图像。
+离线MuJoCo几何渲染不能替代训练时的OrcaLab相机图像。
 没有同步上述视觉资源时，应先完成资源加载，再采集或评测。
 
 ## 物理与控制
@@ -49,7 +52,8 @@
 
 ## cuRobo采集
 
-先运行 `prepare-scene` 和 `studio --load`，随后：
+先完成上述场景准备、手动加载布局、启动仿真与双相机检查，
+随后在第二个同环境终端运行：
 
 ```bash
 python reproduce.py collect --output data/new_v9 --count 200

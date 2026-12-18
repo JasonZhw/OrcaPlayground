@@ -1,4 +1,4 @@
-# Euler simulation and synchronized OrcaStudio camera capture.
+# Euler simulation and synchronized OrcaLab camera capture.
 -r requirements-build.txt
 orca-lab==26.9.1
 orca-gym[sensors]==26.9.1

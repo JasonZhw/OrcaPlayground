@@ -1,4 +1,4 @@
-# 第 9 课：Studio 视频录制与截帧 — G1 行走录制在线验证
+# 第 9 课：OrcaLab 视频录制与截帧 — G1 行走录制在线验证
 
 > 阶段四（P4）在线端到端验证第 9 课。本课验证 OrcaGym 新相机 API（客户端
 > PyAV remux 录制）在 G1 行走过程中运行正确，复用 Lesson 8 的行走控制链路
@@ -38,12 +38,12 @@
 
 ### 2.1 环境准备
 
-1. **OrcaStudio/OrcaLab 运行中**：启动 OrcaStudio/OrcaLab
+1. **OrcaLab 运行中**：启动 OrcaLab
 2. **加载空关卡**：加载一个**空关卡**（场景中**不要**预先放置 G1，脚本会通过 `add_actor` 动态加载）
-3. **点击运行**：在 OrcaStudio/OrcaLab 中点击「运行」按钮，使关卡进入仿真状态
+3. **点击运行**：在 OrcaLab 中点击「运行」按钮，使关卡进入仿真状态
 4. **orca conda 环境**：所有命令在 `orca` 环境下执行
 
-> **为什么用空关卡？** Euler 体系走 `LoadLocalEnv` 路径，不会填充 Studio 端
+> **为什么用空关卡？** Euler 体系走 `LoadLocalEnv` 路径，不会填充 OrcaLab 端
 > `m_spawnedEntities`，导致相机注册与截帧 RPC 找不到 actor、摄像头流无法激活。
 > 本课通过 `OrcaGymScene.add_actor` + `publish_scene` 走 AddActor 路径加载 G1，
 > spawn 时填充 `m_spawnedEntities` 并激活 `CameraCaptureComponent`，随后
@@ -60,12 +60,12 @@ OrcaPlayground/examples/euler/assets/g1/models/dec_loco/model_6600.onnx  # 行�
 ### 2.3 障碍物 spawnable（可选，默认启用）
 
 脚本会自动通过 `add_actor` 加载 50 个障碍物（环形分布在 5–10m 区域）。所需的 spawnable
-资产由 **Euler_asset 资产包** 提供，需先在 OrcaStudio/OrcaLab 中订阅该资产包
+资产由 **Euler_asset 资产包** 提供，需先在 OrcaLab 中订阅该资产包
 （订阅步骤见 [TUTORIAL.md → 订阅 Euler_asset 资产包](../TUTORIAL.md)）。
 
 脚本自动按顺序尝试两种 spawnable 路径，任一可用即可：
 
-| 资产 | 候选路径 1（OrcaStudio 缓存） | 候选路径 2（OrcaLab Euler_asset） |
+| 资产 | 候选路径 1（OrcaLab 缓存） | 候选路径 2（OrcaLab Euler_asset） |
 |------|------------------------------|-----------------------------------|
 | box | `assets/prefabs/obstacle_box_usda` | `assets/e071469a36d3c8aa/default_project/prefabs/obstacle_box_usda` |
 | capsule | `assets/prefabs/obstacle_capsule_usda` | `assets/e071469a36d3c8aa/default_project/prefabs/obstacle_capsule_usda` |
@@ -104,9 +104,9 @@ OrcaPlayground/examples/euler/assets/g1/models/dec_loco/model_6600.onnx  # 行�
 
 ## 4. 用户操作步骤
 
-### 步骤 1（人工）：启动 OrcaStudio/OrcaLab 并加载空关卡
+### 步骤 1（人工）：启动 OrcaLab 并加载空关卡
 
-1. 启动 OrcaStudio/OrcaLab
+1. 启动 OrcaLab
 2. 加载一个**空关卡**（无需预先放置 G1，脚本会动态 spawn）
 3. （可选）按 §2.3 导入障碍物 mjcf 生成 spawnable
 4. 点击「运行」按钮，使关卡进入仿真状态
@@ -120,7 +120,7 @@ conda activate orca
 # 默认连接 127.0.0.1:50051，加载 G1 + 50 个障碍物
 python examples/euler/09_video_capture/video_capture.py
 
-# 指定 Studio 地址
+# 指定 OrcaLab 地址
 python examples/euler/09_video_capture/video_capture.py --addr 192.168.1.100:50051
 
 # 不加载障碍物（仅 G1，空场景，快速测试）
@@ -130,16 +130,16 @@ python examples/euler/09_video_capture/video_capture.py --no-obstacles
 python examples/euler/09_video_capture/video_capture.py --num-steps 300
 ```
 
-### 步骤 3（人工）：按提示在 Studio 视口确认场景
+### 步骤 3（人工）：按提示在 OrcaLab 视口确认场景
 
 脚本 spawn 完 G1 + 障碍物后会暂停并提示：
 
 ```
-[INFO] 等待 3 秒，让 Studio 端 MuJoCo grpc server 完成重启...
-  [PAUSE] 请在 OrcaStudio/OrcaLab 视口中确认 G1 机器人 + 障碍物已出现在场景中（按 Space 键继续）
+[INFO] 等待 3 秒，让 OrcaLab 端 MuJoCo grpc server 完成重启...
+  [PAUSE] 请在 OrcaLab 视口中确认 G1 机器人 + 障碍物已出现在场景中（按 Space 键继续）
 ```
 
-在 Studio 视口确认 G1 + 障碍物已出现后，**按 Space 键**继续。
+在 OrcaLab 视口确认 G1 + 障碍物已出现后，**按 Space 键**继续。
 
 ### 步骤 4（自动）：脚本驱动三阶段行走录制
 
@@ -156,7 +156,7 @@ python examples/euler/09_video_capture/video_capture.py --num-steps 300
 `verify_step`（每 50 步查帧索引）→ `observe_step`（周期截帧 + 阶段切换）→
 `render(simulate_index=...)`（Env 子类自动注入递增索引驱动帧对齐）。
 
-### 步骤 5（人工）：观察 Studio 视口
+### 步骤 5（人工）：观察 OrcaLab 视口
 
 | 时刻 | 观察提示 | 预期画面 |
 |------|---------|---------|
@@ -182,14 +182,14 @@ python examples/euler/09_video_capture/video_capture.py --num-steps 300
 ```
 [INFO] 已注册 G1 + 50 个障碍物到场景
 [INFO] 已为 50 个障碍物设置随机颜色
-[INFO] 等待 3 秒，让 Studio 端 MuJoCo grpc server 完成重启...
-  [PAUSE] 请在 OrcaStudio/OrcaLab 视口中确认 G1 机器人 + 障碍物已出现在场景中（按 Space 键继续）
-  [OBSERVE] start: 请在 Studio 视口观察 G1 初始姿态：应站立在地面上
+[INFO] 等待 3 秒，让 OrcaLab 端 MuJoCo grpc server 完成重启...
+  [PAUSE] 请在 OrcaLab 视口中确认 G1 机器人 + 障碍物已出现在场景中（按 Space 键继续）
+  [OBSERVE] start: 请在 OrcaLab 视口观察 G1 初始姿态：应站立在地面上
 [DEBUG] agent_name='g1_29dof_camera_usda', camera_name='camera_head_...'
 [DEBUG] start_streaming succeeded (RGB + Depth)
   [PASS] camera_registered: actual=['camera_head_...'] ...
   [PASS] streaming_started: actual='camera_head_...' ...
-  [OBSERVE] recording_started: Studio 视口：G1 开始前进，正在推流录制（阶段 1/3：前进 3 秒）
+  [OBSERVE] recording_started: OrcaLab 视口：G1 开始前进，正在推流录制（阶段 1/3：前进 3 秒）
   [PASS] png_file_valid_format: actual=/tmp/g1_frames/color/camera_head_color_*.png ...
   [PASS] frame_index_increasing_50: ...
   ...
@@ -224,10 +224,10 @@ python examples/euler/09_video_capture/video_capture.py --num-steps 300
 
 ### Q1：`camera_registered` 失败（get_camera_names 返回空列表）
 
-**原因**：相机未被 Studio 端注册，通常因 G1 未走 AddActor spawn 路径加载。
+**原因**：相机未被 OrcaLab 端注册，通常因 G1 未走 AddActor spawn 路径加载。
 
 **解决**：
-1. 确认 OrcaStudio/OrcaLab 中关卡已点击「运行」按钮
+1. 确认 OrcaLab 中关卡已点击「运行」按钮
 2. 确认走的是 **AddActor 路径**（空关卡 + 脚本 `spawn_scene`），而非预先放好 G1
 3. 检查日志是否出现 `[DEBUG] agent_name=...`（spawn 成功的标志）
 
@@ -245,9 +245,9 @@ python examples/euler/09_video_capture/video_capture.py --num-steps 300
 **原因**：推流已启动但客户端录制器未收到帧（WebSocket 未连通，或 render 未驱动）。
 
 **解决**：
-1. 确认 Studio 视口在播放（非暂停状态）
+1. 确认 OrcaLab 视口在播放（非暂停状态）
 2. 确认 `streaming_started` 已通过
-3. 检查本机到 Studio 主机的 7070/7071 端口连通性（远程 Studio 需放行 WebSocket 端口）
+3. 检查本机到 OrcaLab 主机的 7070/7071 端口连通性（远程 OrcaLab 需放行 WebSocket 端口）
 
 ### Q4：`png_file_valid_format` 失败（PNG 未生成或格式不对）
 
@@ -255,7 +255,7 @@ python examples/euler/09_video_capture/video_capture.py --num-steps 300
 
 **解决**：
 1. 确认 `/tmp/g1_frames/` 目录可写
-2. 脚本已轮询 10s（0.5s × 20 次），若仍失败可能是 Studio 写盘慢，可增大轮询次数
+2. 脚本已轮询 10s（0.5s × 20 次），若仍失败可能是 OrcaLab 写盘慢，可增大轮询次数
 3. 检查 `camera_head` 摄像头是否存在（G1 模型含 `camera_head`）
 
 ### Q5：`mp4_file_generated` 失败（mp4 未生成）
@@ -279,7 +279,7 @@ python examples/euler/09_video_capture/video_capture.py --num-steps 300
 
 ---
 
-## 7. Studio 采集 API
+## 7. OrcaLab 采集 API
 
 本课用到两类 API：**相机推流与客户端录制** 与 **帧截取**。
 均为 OrcaGym 新相机 API（客户端 PyAV remux，替代已删除的引擎侧 MP4 录制 RPC）。
@@ -327,14 +327,14 @@ python examples/euler/09_video_capture/video_capture.py --num-steps 300
 ├── g1_walk_color.mp4          # RGB 彩色视频
 └── g1_walk_depth.mp4          # 深度视频
 
-/tmp/g1_frames/                # get_frame_png 的截帧（Studio 端按通道写入）
+/tmp/g1_frames/                # get_frame_png 的截帧（OrcaLab 端按通道写入）
 ├── color/                     # RGB 彩色图 PNG
 ├── depth/                     # 深度图 .npy（浮点数组）
 ├── normal/                    # 法线图 PNG
 └── object_color/              # 实例分割色标图 PNG
 ```
 
-> 截帧通道是否输出取决于 Studio 端 `CameraCaptureComponent` 的开关。
+> 截帧通道是否输出取决于 OrcaLab 端 `CameraCaptureComponent` 的开关。
 
 ---
 

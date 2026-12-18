@@ -4,7 +4,7 @@
 > 通过四组对比实验（timestep / integrator / gravity / iterations）观察能量保持、
 > 积分器特性、重力对周期的影响、接触求解迭代次数的作用。
 >
-> **场景**：复用 `simple_pendulum.xml`（单铰链倒立摆），离线模式纯物理对比，不需要 OrcaStudio/OrcaLab。
+> **场景**：复用 `simple_pendulum.xml`（单铰链倒立摆），离线模式纯物理对比，不需要 OrcaLab。
 
 ---
 
@@ -19,7 +19,7 @@
 | 3 | gravity 影响周期 | `env.sim_config.gravity = (0,0,g)` | 地球周期短、月球周期长（√(g) 关系）、失重不摆动 |
 | 4 | iterations setter | `env.sim_config.iterations = {10..500}` | setter 生效（after 等于设定值） |
 
-> **本课为对比实验课**，不做强化学习，不依赖 OrcaStudio/OrcaLab。
+> **本课为对比实验课**，不做强化学习，不依赖 OrcaLab。
 > `action=0`（零控）自由摆动，通过 `env.energy()` 读取总能量观察漂移。
 
 ---
@@ -28,7 +28,7 @@
 
 - ✅ conda `orca` 环境可用
 - ✅ `orca_gym` 包已安装
-- ✅ **不需要** OrcaStudio/OrcaLab（离线模式，`skip_grpc_load=True`）
+- ✅ **不需要** OrcaLab（离线模式，`skip_grpc_load=True`）
 - ✅ `examples/euler/assets/scenes/simple_pendulum.xml` 存在
 
 ---
@@ -151,7 +151,7 @@ gravity |   t=1.0s   t=2.0s   t=3.0s   t=4.0s   t=5.0s
 env = SceneConfigEulerEnv(
     time_step=0.002,
     frame_skip=5,
-    skip_grpc_load=True,   # 离线模式，不需要 OrcaStudio
+    skip_grpc_load=True,   # 离线模式，不需要 OrcaLab
 )
 ```
 

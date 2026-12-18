@@ -10,7 +10,7 @@
 
 | # | 验证点 | API | 期望 |
 |---|--------|-----|------|
-| 1 | g1_pick 机器人正确 spawn | `add_actor` + `append_scene` | Studio 视口显示机器人 |
+| 1 | g1_pick 机器人正确 spawn | `add_actor` + `append_scene` | OrcaLab 视口显示机器人 |
 | 2 | 机器人与厨房/厨具共存 | `RobotChefEnv` | 三源合并，无冲突 |
 | 3 | 两种工位状态切换 | `--state cooking\|cleaning` | 机器人工位不同 |
 | 4 | env 步进时机器人保持站立 | `do_simulation` + `render` | 物理稳定，不倒地 |

@@ -1,6 +1,6 @@
 # 第 5 课：状态查询 API — G1 全套查询 API 在线验证
 
-> 阶段四（P4）在线端到端验证第 1 课。本课验证 G1 人形机器人在 OrcaStudio/OrcaLab 真实仿真中
+> 阶段四（P4）在线端到端验证第 1 课。本课验证 G1 人形机器人在 OrcaLab 真实仿真中
 > 的全套状态查询 API 运行正确。
 
 ---
@@ -45,8 +45,8 @@
 
 - ✅ 步骤 0（总体框架搭建）已完成
 - ✅ conda `orca` 环境可用
-- ✅ OrcaStudio/OrcaLab 已启动，并加载含 1 个 G1 机器人的关卡
-- ✅ Studio 中已点击「运行」启动仿真
+- ✅ OrcaLab 已启动，并加载含 1 个 G1 机器人的关卡
+- ✅ OrcaLab 中已点击「运行」启动仿真
 
 > 环境搭建详见 [00_setup.md](../00_setup.md)。
 
@@ -77,9 +77,9 @@ examples/euler/05_query_api/
 
 ## 3. 操作步骤（5 步手工验证流程）
 
-### 步骤 1（人工）：启动 OrcaStudio/OrcaLab 并加载 G1 关卡
+### 步骤 1（人工）：启动 OrcaLab 并加载 G1 关卡
 
-1. 打开 OrcaStudio/OrcaLab
+1. 打开 OrcaLab
 2. 资产搜索 `g1`，拖入 1 台 G1 人形机器人
 3. 点击「运行」启动仿真
 
@@ -92,7 +92,7 @@ conda activate orca
 # 默认连接 127.0.0.1:50051
 python examples/euler/05_query_api/query_api.py
 
-# 指定 Studio 地址
+# 指定 OrcaLab 地址
 python examples/euler/05_query_api/query_api.py --addr 192.168.1.100:50051
 ```
 
@@ -103,9 +103,9 @@ python examples/euler/05_query_api/query_api.py --addr 192.168.1.100:50051
 - 循环 100 个控制周期（每周期 20 物理步 = 20ms，共 2 秒仿真）
 - step 0 执行 9 项查询验证（初始直立）+ 记录初始 pelvis/torso 高度
 - step 50 执行 2 项瘫倒验证（高度较初始下降）
-- 每 20ms 调用 `render()` 同步到 Studio 视口
+- 每 20ms 调用 `render()` 同步到 OrcaLab 视口
 
-### 步骤 4（人工）：观察 Studio 视口
+### 步骤 4（人工）：观察 OrcaLab 视口
 
 | 时刻 | 观察提示 | 预期画面 |
 |------|---------|---------|
@@ -126,7 +126,7 @@ python examples/euler/05_query_api/query_api.py --addr 192.168.1.100:50051
 ### 4.1 控制台输出示例
 
 ```
-[OBSERVE] start: 请在 Studio 视口观察 G1 初始姿态：应站立在地面上
+[OBSERVE] start: 请在 OrcaLab 视口观察 G1 初始姿态：应站立在地面上
   [PASS] joint_qpos_dim: actual=29, expected=29 29 个 hinge joint qpos
   [PASS] joint_qpos_vs_data: atol=1e-09 query_joint_qpos 与 data.qpos 按关节地址切片一致
   [PASS] pelvis_initial_height: value=0.7913, expected=[0.7, 0.95] G1 站立初始高度（keyframe 站立姿态）
@@ -136,10 +136,10 @@ python examples/euler/05_query_api/query_api.py --addr 192.168.1.100:50051
   [PASS] actuator_torque_dim: actual=29, expected=29 29 个 motor 力矩
   [PASS] site_pos_dim: actual=3, expected=3 imu site xpos 维度
   [PASS] contact_count: actual=25, expected=>=1 G1 站立时与地面接触数
-  [OBSERVE] g1_standing: Studio 视口：G1 初始应站立在地面上，双臂自然下垂
+  [OBSERVE] g1_standing: OrcaLab 视口：G1 初始应站立在地面上，双臂自然下垂
   [PASS] g1_collapsed_pelvis_drop: actual=drop=0.159m (initial=0.791, now=0.632), expected=drop > 0.1m 零控下 G1 瘫倒：pelvis 高度较初始显著下降
   [PASS] g1_collapsed_torso_drop: actual=drop=0.239m (initial=0.845, now=0.607), expected=drop > 0.05m 零控下 G1 瘫倒：torso 高度较初始下降
-  [OBSERVE] g1_collapsed: Studio 视口：G1 应已瘫倒在地（零控下力控 motor 无法保持站立）
+  [OBSERVE] g1_collapsed: OrcaLab 视口：G1 应已瘫倒在地（零控下力控 motor 无法保持站立）
 
 ============================================================
 判定报告: Lesson 5: 状态查询 API
@@ -181,7 +181,7 @@ python examples/euler/05_query_api/query_api.py --addr 192.168.1.100:50051
 **原因**：G1 初始 keyframe 不是站立姿态，或场景扫描解析的 `agent_name` 前缀错误导致查询到错误的 body。
 
 **解决**：
-1. 确认 Studio 中 G1 站立在地面（pelvis 高度约 0.79m）
+1. 确认 OrcaLab 中 G1 站立在地面（pelvis 高度约 0.79m）
 2. 检查控制台 `agent_name` 是否解析为正确前缀（如 `g1_29dof_old_usda`）
 3. 若 `agent_name` 仍为 `g1`，说明 `initialize_simulation` 未覆盖默认值（检查 `G1BaseEnv.__init__` 是否在 `super().__init__()` 后重新赋值了 `self.agent_name`）
 
@@ -201,7 +201,7 @@ python examples/euler/05_query_api/query_api.py --addr 192.168.1.100:50051
 
 ### Q4：gRPC 连接失败
 
-**原因**：OrcaStudio/OrcaLab 未启动或地址不对。
+**原因**：OrcaLab 未启动或地址不对。
 
 **解决**：参考 [00_setup.md](../00_setup.md) 第 6 节连通性排查。
 

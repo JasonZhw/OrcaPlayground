@@ -2,7 +2,7 @@
 
 > **阶段四 Euler 体系 · 最后一课**
 >
-> 本课采用交互式菜单驱动模式，验证 Studio/OrcaLab 体操作 API 与 MuJoCo equality
+> 本课采用交互式菜单驱动模式，验证 OrcaLab/OrcaLab 体操作 API 与 MuJoCo equality
 > 约束。机器人在无绑定状态下向前行走 3 秒后暂停，用户通过数字键选择操作
 > （绑定移动/取消绑定/退出），脚本根据选择执行 mocap 驱动或自主行走。
 
@@ -20,13 +20,13 @@
 | `set_mocap_pos_and_quat(dict)` | 设置 mocap body 位姿 | 对齐 mocap + 3 秒内周期性移动 |
 | `get_body_xpos_xmat_xquat(names)` | 读取 body 位姿 | 暂停前检查 + 位移验证 |
 
-> **交互式 UI 操作**（Studio/OrcaLab 鼠标拖拽，由 `render()` 内部驱动的 `_do_body_manipulation`）属于基础能力，不在本课展示。
+> **交互式 UI 操作**（OrcaLab/OrcaLab 鼠标拖拽，由 `render()` 内部驱动的 `_do_body_manipulation`）属于基础能力，不在本课展示。
 
 ---
 
 ## 2. 前置条件
 
-1. **OrcaStudio/OrcaLab 已启动**，gRPC 监听 `127.0.0.1:50051`
+1. **OrcaLab 已启动**，gRPC 监听 `127.0.0.1:50051`
 2. **已加载含 G1 的关卡**，且 G1 模型包含 mocap body `TestMocapAnchor`
    （`examples/euler/assets/g1/g1_29dof_camera.xml` 已内置）
 3. **关卡已点击「运行」**，仿真处于运行态
@@ -52,9 +52,9 @@ examples/euler/10_body_manipulation/
 
 ## 4. 运行步骤
 
-### 步骤 1（人工）：启动 OrcaStudio/OrcaLab 并加载 G1 关卡
+### 步骤 1（人工）：启动 OrcaLab 并加载 G1 关卡
 
-1. 打开 OrcaStudio/OrcaLab，确认 gRPC 服务已启动
+1. 打开 OrcaLab，确认 gRPC 服务已启动
 2. 加载含 G1（含 mocap body）的关卡
 3. 点击「运行」启动仿真
 
@@ -67,7 +67,7 @@ conda activate orca
 # 默认连接 127.0.0.1:50051
 python examples/euler/10_body_manipulation/body_manipulation.py
 
-# 指定 Studio 地址
+# 指定 OrcaLab 地址
 python examples/euler/10_body_manipulation/body_manipulation.py --addr 192.168.1.100:50051
 ```
 
@@ -99,7 +99,7 @@ python examples/euler/10_body_manipulation/body_manipulation.py --addr 192.168.1
 
 ### 步骤 4（人工）：按菜单提示输入数字键
 
-脚本暂停时在终端显示菜单，用户在 Studio 视口观察 G1 状态后，按数字键 1/2/3/4/5 选择操作：
+脚本暂停时在终端显示菜单，用户在 OrcaLab 视口观察 G1 状态后，按数字键 1/2/3/4/5 选择操作：
 
 - **1**：G1 pelvis 被锚定，3 秒内平滑提升 0.5 米（z+0.5）
 - **2**：G1 pelvis 被锚定，3 秒内平滑向前移动 1 米（x+1）
@@ -248,7 +248,7 @@ atol=0.1 容差已涵盖正常偏差。
 **原因**：weld 约束是刚性绑定，但 MuJoCo 物理求解器有数值误差，且 G1 整机质量较大，
 3 秒内移动 1 米可能因惯性导致末端超调或不足。
 
-**解决**：检查 Studio 仿真是否正常运行（RTF=1.0）。若偏差持续过大，可增大 atol
+**解决**：检查 OrcaLab 仿真是否正常运行（RTF=1.0）。若偏差持续过大，可增大 atol
 或延长移动时间（修改 `_PHASE_STEPS`）。
 
 ### Q3：找不到 `TestMocapAnchor`？

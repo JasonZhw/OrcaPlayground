@@ -11,7 +11,7 @@
 | # | 验证点 | API | 期望 |
 |---|--------|-----|------|
 | 1 | spotlight 资产正确 spawn | `scene.add_actor(Actor(...))` | 视口可见聚光灯模型 |
-| 2 | publish_scene 触发 MJCF 重建 | `scene.publish_scene()` | Studio 视口刷新 |
+| 2 | publish_scene 触发 MJCF 重建 | `scene.publish_scene()` | OrcaLab 视口刷新 |
 | 3 | 光源颜色/强度应用 | `scene.set_light_info(name, LightInfo)` | 桌面物体被照亮 |
 | 4 | 多光源组合照明 | 10 盏随机色 spotlight | 彩色光照混合 |
 | 5 | 动态光照 | `env.step` 内旋转 body + 刷新 light info | 光源持续旋转/变色 |
@@ -69,7 +69,7 @@ python examples/scene_building/02_scene/07_lighting_setup/run_lighting_setup.py 
 ```
 
 **流程**：
-1. spawn 桌子 + 杯子 + N 盏 spotlight 到 Studio（编辑模式）
+1. spawn 桌子 + 杯子 + N 盏 spotlight 到 OrcaLab（编辑模式）
 2. `set_light_info` 设置每盏光源的随机颜色和强度
 3. 在 OrcaLab 中点击「运行」按钮进入运行模式（MuJoCo 初始化）
 4. 脚本自动重试创建 Euler env，拉取已 spawn 的场景 MJCF
@@ -89,7 +89,7 @@ python examples/scene_building/02_scene/07_lighting_setup/run_lighting_setup.py 
 | `scene.add_actor(Actor(...))` | spawn spotlight 资产（与普通 actor 相同） |
 | `scene.publish_scene()` | 触发 MJCF 重建（光源实体化） |
 | `scene.set_light_info(name, LightInfo)` | 设置光源颜色和强度 |
-| `env.set_mocap_pos_and_quat(updates)` | 回写光源 body transform 到 Studio（每帧） |
+| `env.set_mocap_pos_and_quat(updates)` | 回写光源 body transform 到 OrcaLab（每帧） |
 | `scene_runtime.set_light_info(name, LightInfo)` | 仿真中动态刷新光源颜色/强度 |
 
 ### 6.2 LightInfo
@@ -125,12 +125,12 @@ env = gym.make("Lights")
 
 ### 6.4 光源 body transform 同步
 
-spotlight 资产 spawn 后，Studio 端的 O3DE 光源实体与 MuJoCo mocap body 是分离的：
+spotlight 资产 spawn 后，OrcaLab 端的 O3DE 光源实体与 MuJoCo mocap body 是分离的：
 - MuJoCo mocap body：由 MJCF 定义，`env.reset()` 后从 MJCF 重载
 - O3DE 光源实体：由 spotlight prefab 创建，需通过 `set_mocap_pos_and_quat` 主动同步
 
 `LightsEnv._rotate_light_bodies_in_batch` 每帧读取 mocap body 的当前 xpos/xquat，
-通过 `set_mocap_pos_and_quat` 回写到 Studio，触发 O3DE 光源实体的 transform 同步。
+通过 `set_mocap_pos_and_quat` 回写到 OrcaLab，触发 O3DE 光源实体的 transform 同步。
 
 ### 6.5 分批刷新 light info
 

@@ -13,19 +13,19 @@
 cd /path/to/OrcaPlayground
 conda activate orca
 
-# 第 1 课：Hello Euler（离线，不需要 OrcaStudio/OrcaLab）
+# 第 1 课：Hello Euler（离线，不需要 OrcaLab）
 python examples/euler/01_hello_euler/hello_euler.py
 
-# 第 2 课：在线渲染（需要先启动 OrcaStudio/OrcaLab）
+# 第 2 课：在线渲染（需要先启动 OrcaLab）
 python examples/euler/02_online_render/online_render.py
 
-# 第 3 课：环境注册（需要 OrcaStudio/OrcaLab）
+# 第 3 课：环境注册（需要 OrcaLab）
 python examples/euler/03_env_register/run_env_register.py
 
 # 第 4 课：SB3 PPO 训练（离线，约 2-3 分钟）
 python examples/euler/04_rl_ppo/train_ppo.py --total-timesteps 100000
 
-# 第 5-10 课：在线端到端验证（需 OrcaStudio/OrcaLab + G1 关卡）
+# 第 5-10 课：在线端到端验证（需 OrcaLab + G1 关卡）
 python examples/euler/05_query_api/query_api.py
 ```
 
@@ -49,7 +49,7 @@ examples/euler/
 ├── 06_force_apply/                 # 第 6 课（P4 外力应用与约束）
 ├── 07_jacobian/                    # 第 7 课（P4 雅可比 IK 与 mocap）
 ├── 08_locomotion/                  # 第 8 课（P4 G1 行走控制链路）
-├── 09_video_capture/               # 第 9 课（P4 Studio 视频录制与截帧）
+├── 09_video_capture/               # 第 9 课（P4 OrcaLab 视频录制与截帧）
 ├── 10_body_manipulation/           # 第 10 课（P4 体操作与 equality）
 └── 11_scene_config/                # 第 11 课（P4 求解器与场景配置深度）
 
@@ -75,21 +75,21 @@ assets/                             # 全局资产（迁移后集中管理）
 
 ### 阶段三：离线/在线联调（Lesson 1-4）
 
-| 课 | 阶段 | 主题 | 新概念 | 状态 | OrcaStudio/OrcaLab | 教程 |
+| 课 | 阶段 | 主题 | 新概念 | 状态 | OrcaLab | 教程 |
 |----|------|------|--------|------|-----------|------|
 | 1 | P3 | Hello Euler | `OrcaGymEulerEnv` 基本用法、离线模式、模型加载、步进、状态访问 | ✅ | 否 | [01_hello_euler.md](01_hello_euler/01_hello_euler.md) |
 | 2 | P3A | 在线渲染与交互 | gRPC 在线模式、render 循环、sync/异步渲染、RTF、override_ctrls | ✅ | 是 | [02_online_render.md](02_online_render/02_online_render.md) |
 | 3 | P3B | 环境注册与 ID 启动 | `gym.register`、`gym.make`、entry_point、幂等性、env ID 管理 | ✅ | 是 | [03_env_register.md](03_env_register/03_env_register.md) |
 | 4 | P3B | SB3 PPO 强化学习 | Gymnasium API 契约、SB3 PPO、奖励函数设计、Box 观测、episode 截断 | ✅ | 否（离线训练） | [04_rl_ppo.md](04_rl_ppo/04_rl_ppo.md) |
 
-### 阶段四：在线端到端验证（Lesson 5-10，需 OrcaStudio/OrcaLab + G1 关卡）
+### 阶段四：在线端到端验证（Lesson 5-10，需 OrcaLab + G1 关卡）
 
-阶段四使用 G1 人形机器人在 OrcaStudio/OrcaLab 中进行在线验证。每个课程遵循 **5 步手工验证流程**：
+阶段四使用 G1 人形机器人在 OrcaLab 中进行在线验证。每个课程遵循 **5 步手工验证流程**：
 
-1. **（人工）** 启动 OrcaStudio/OrcaLab，加载含 1 个 G1 机器人的关卡，点击运行
+1. **（人工）** 启动 OrcaLab，加载含 1 个 G1 机器人的关卡，点击运行
 2. **（人工）** 运行 `examples/euler/0X_*/` 下对应的课程脚本
 3. **（自动）** 脚本驱动 `G1BaseEnv` 子类完成功能
-4. **（人工）** 根据教程指导，观察 Studio 视口，确认画面符合预期
+4. **（人工）** 根据教程指导，观察 OrcaLab 视口，确认画面符合预期
 5. **（自动）** 脚本通过 `OnlineVerifier` 检查输出，输出判定报告
 
 | 课 | 阶段 | 主题 | 新概念 | 状态 | 教程 |
@@ -98,7 +98,7 @@ assets/                             # 全局资产（迁移后集中管理）
 | 6 | P4 | 外力应用与约束 | `apply_body_force`、`clear_*_force`、`update_equality_constraints`、`set_*` | ✅ | [06_force_apply.md](06_force_apply/06_force_apply.md) |
 | 7 | P4 | 雅可比 IK 与 mocap | `mj_jacBody`、`mj_jacSite`、`set_mocap_pos_and_quat`、`anchor_actor` | ✅ | [07_jacobian.md](07_jacobian/07_jacobian.md) |
 | 8 | P4 | G1 行走控制链路 | ONNX 推理、PD 控制器、行走稳定性、力矩触限 | ✅ | [08_locomotion.md](08_locomotion/08_locomotion.md) |
-| 9 | P4 | Studio 视频录制与截帧 | `get_current_frame`、`get_next_frame`、`get_frame_png`、视频录制 | ✅ | [09_video_capture.md](09_video_capture/09_video_capture.md) |
+| 9 | P4 | OrcaLab 视频录制与截帧 | `get_current_frame`、`get_next_frame`、`get_frame_png`、视频录制 | ✅ | [09_video_capture.md](09_video_capture/09_video_capture.md) |
 | 10 | P4 | 体操作与 equality | `equality_find_slot_by_body`、`equality_constraint`、`equality_update`、mocap 拖拽 + 行走 | ✅ | [10_body_manipulation.md](10_body_manipulation/10_body_manipulation.md) |
 
 ### 补充课程
@@ -116,23 +116,23 @@ assets/                             # 全局资产（迁移后集中管理）
 ### 第 1 课：Hello Euler — 第一个 OrcaGymEulerEnv 程序
 
 用随机动作驱动单铰链倒立摆，验证 `OrcaGymEulerEnv` 体系的端到端 API 契约（模型加载、
-状态访问、求解器配置、reset、步进）。聚焦**离线模式**，不需要 OrcaStudio/OrcaLab。
+状态访问、求解器配置、reset、步进）。聚焦**离线模式**，不需要 OrcaLab。
 
 - **运行**：`python examples/euler/01_hello_euler/hello_euler.py`
-- **需要 OrcaStudio/OrcaLab**：否
+- **需要 OrcaLab**：否
 - **预计时长**：< 10 秒
 
 📖 详细教程见 [01_hello_euler/01_hello_euler.md](01_hello_euler/01_hello_euler.md)
 
 ---
 
-### 第 2 课：在线渲染与交互 — 连接 OrcaStudio/OrcaLab
+### 第 2 课：在线渲染与交互 — 连接 OrcaLab
 
-在第 1 课基础上启用 gRPC 在线模式，连接 OrcaStudio/OrcaLab 实时渲染。聚焦在线模式特有能力：
-渲染循环、同步/异步渲染、RTF 实时同步、Studio UI 交互（override_ctrls / 拖拽物体）。
+在第 1 课基础上启用 gRPC 在线模式，连接 OrcaLab 实时渲染。聚焦在线模式特有能力：
+渲染循环、同步/异步渲染、RTF 实时同步、OrcaLab UI 交互（override_ctrls / 拖拽物体）。
 
 - **运行**：`python examples/euler/02_online_render/online_render.py`
-- **需要 OrcaStudio/OrcaLab**：是（加载 pendulum 场景）
+- **需要 OrcaLab**：是（加载 pendulum 场景）
 - **预计时长**：持续运行直至 Ctrl+C
 
 📖 详细教程见 [02_online_render/02_online_render.md](02_online_render/02_online_render.md)
@@ -142,11 +142,11 @@ assets/                             # 全局资产（迁移后集中管理）
 ### 第 3 课：环境注册与 ID 启动 — gymnasium.register 标准流程
 
 对照第 2 课（直接 `Env(...)` 构造），演示通过 `gym.register` + `gym.make` 启动
-Euler 仿真的标准 Gymnasium 流程。本课为在线模式（连接 OrcaStudio），验证 env ID
+Euler 仿真的标准 Gymnasium 流程。本课为在线模式（连接 OrcaLab），验证 env ID
 注册、entry_point 动态导入、幂等性等生产环境必备能力。
 
 - **运行**：`python examples/euler/03_env_register/run_env_register.py`
-- **需要 OrcaStudio/OrcaLab**：是（加载 pendulum 场景）
+- **需要 OrcaLab**：是（加载 pendulum 场景）
 - **预计时长**：< 10 秒
 
 📖 详细教程见 [03_env_register/03_env_register.md](03_env_register/03_env_register.md)
@@ -157,10 +157,10 @@ Euler 仿真的标准 Gymnasium 流程。本课为在线模式（连接 OrcaStud
 
 基于 Stable Baselines3 PPO 算法训练 `SimpleEulerEnv`，验证 `OrcaGymEulerEnv` 与
 Gymnasium API 契约的兼容性。训练默认离线无头（最高效），评估默认 online（可视化），
-Studio 未启动时自动退化离线。
+OrcaLab 未启动时自动退化离线。
 
 - **运行**：`python examples/euler/04_rl_ppo/train_ppo.py --total-timesteps 100000`
-- **需要 OrcaStudio/OrcaLab**：否（训练离线，评估可选 online）
+- **需要 OrcaLab**：否（训练离线，评估可选 online）
 - **预计时长**：100k 步约 2-3 分钟（GPU）
 
 📖 详细教程见 [04_rl_ppo/04_rl_ppo.md](04_rl_ppo/04_rl_ppo.md)
@@ -173,7 +173,7 @@ Studio 未启动时自动退化离线。
 传感器、执行器力矩、接触、质量。通过 `OnlineVerifier` 自动判定数值合理性。
 
 - **运行**：`python examples/euler/05_query_api/query_api.py`
-- **需要 OrcaStudio/OrcaLab**：是（加载 G1 关卡）
+- **需要 OrcaLab**：是（加载 G1 关卡）
 - **预计时长**：< 1 分钟
 
 📖 详细教程见 [05_query_api/05_query_api.md](05_query_api/05_query_api.md)
@@ -186,7 +186,7 @@ Studio 未启动时自动退化离线。
 状态写入（`set_joint_qpos` / `set_joint_qvel`）。通过对照实验验证外力效果。
 
 - **运行**：`python examples/euler/06_force_apply/force_apply.py`
-- **需要 OrcaStudio/OrcaLab**：是（加载 G1 关卡）
+- **需要 OrcaLab**：是（加载 G1 关卡）
 - **预计时长**：< 1 分钟
 
 📖 详细教程见 [06_force_apply/06_force_apply.md](06_force_apply/06_force_apply.md)
@@ -200,7 +200,7 @@ Studio 未启动时自动退化离线。
 追踪目标轨迹。
 
 - **运行**：`python examples/euler/07_jacobian/jacobian_ik.py`
-- **需要 OrcaStudio/OrcaLab**：是（加载 G1 关卡）
+- **需要 OrcaLab**：是（加载 G1 关卡）
 - **预计时长**：< 1 分钟
 
 📖 详细教程见 [07_jacobian/07_jacobian.md](07_jacobian/07_jacobian.md)
@@ -213,20 +213,20 @@ Studio 未启动时自动退化离线。
 聚焦行走控制本身，不耦合视频采集（视频采集见 Lesson 9）。
 
 - **运行**：`python examples/euler/08_locomotion/locomotion.py`
-- **需要 OrcaStudio/OrcaLab**：是（加载 G1 关卡）
+- **需要 OrcaLab**：是（加载 G1 关卡）
 - **预计时长**：< 1 分钟
 
 📖 详细教程见 [08_locomotion/08_locomotion.md](08_locomotion/08_locomotion.md)
 
 ---
 
-### 第 9 课：Studio 视频录制与截帧 — G1 行走录制在线验证
+### 第 9 课：OrcaLab 视频录制与截帧 — G1 行走录制在线验证
 
-验证 Studio 视频/帧/时间戳采集 API（`get_current_frame` / `get_next_frame` /
+验证 OrcaLab 视频/帧/时间戳采集 API（`get_current_frame` / `get_next_frame` /
 `get_frame_png`），复用 Lesson 8 的行走控制链路驱动 G1 行走并录制。
 
 - **运行**：`python examples/euler/09_video_capture/video_capture.py`
-- **需要 OrcaStudio/OrcaLab**：是（加载 G1 关卡）
+- **需要 OrcaLab**：是（加载 G1 关卡）
 - **预计时长**：约 10 秒（录制 5 秒视频 + 截图）
 
 📖 详细教程见 [09_video_capture/09_video_capture.md](09_video_capture/09_video_capture.md)
@@ -235,12 +235,12 @@ Studio 未启动时自动退化离线。
 
 ### 第 10 课：体操作与交互式驱动 — 锚定/mocap 驱动/equality
 
-交互式菜单驱动模式验证 Studio 体操作 API 与 MuJoCo equality 约束。使用公共无状态
+交互式菜单驱动模式验证 OrcaLab 体操作 API 与 MuJoCo equality 约束。使用公共无状态
 原语（`equality_find_slot_by_body` / `equality_constraint` / `equality_update`）自管
 编排绑定/释放，通过 mocap 拖拽 weld 约束驱动 G1 pelvis，并结合 ONNX 行走策略。
 
 - **运行**：`python examples/euler/10_body_manipulation/body_manipulation.py`
-- **需要 OrcaStudio/OrcaLab**：是（加载 G1 关卡）
+- **需要 OrcaLab**：是（加载 G1 关卡）
 - **预计时长**：交互式，取决于用户输入
 
 📖 详细教程见 [10_body_manipulation/10_body_manipulation.md](10_body_manipulation/10_body_manipulation.md)
@@ -254,7 +254,7 @@ MuJoCo 求解器的影响，观察能量保持、积分器特性、接触求解�
 进行 20 秒长时仿真，放大不同配置下的能量漂移差异。
 
 - **运行**：`python examples/euler/11_scene_config/run_scene_config.py`
-- **需要 OrcaStudio/OrcaLab**：是（加载 pendulum 场景）
+- **需要 OrcaLab**：是（加载 pendulum 场景）
 - **预计时长**：约 1 分钟
 
 📖 详细教程见 [11_scene_config/11_scene_config.md](11_scene_config/11_scene_config.md)
@@ -276,9 +276,9 @@ pip install -r examples/euler/requirements.txt
 |------|------|
 | OrcaGym | 已安装（`orca_gym` 包可在 Python 中 import） |
 | MuJoCo | OrcaGym 自带的 `mujoco` 包 |
-| OrcaStudio/OrcaLab | **第 2-3 课、第 5-10 课需要**，需启动 gRPC 服务（默认 `localhost:50051`） |
+| OrcaLab | **第 2-3 课、第 5-10 课需要**，需启动 gRPC 服务（默认 `localhost:50051`） |
 | stable-baselines3 | **仅第 4 课需要**，`requirements.txt` 已包含 |
-| **Euler_asset 资产包** | **第 9 课需要**，需在 OrcaStudio/OrcaLab 中订阅（见下） |
+| **Euler_asset 资产包** | **第 9 课需要**，需在 OrcaLab 中订阅（见下） |
 
 #### 订阅 Euler_asset 资产包（第 9 课必需）
 
@@ -286,7 +286,7 @@ pip install -r examples/euler/requirements.txt
 50 个障碍物到空关卡。所需的 spawnable 资产由 **Euler_asset 资产包** 提供，脚本自动按
 顺序尝试两种 spawnable 路径，任一可用即可：
 
-| 资产 | 候选路径 1（OrcaStudio 缓存） | 候选路径 2（OrcaLab Euler_asset） |
+| 资产 | 候选路径 1（OrcaLab 缓存） | 候选路径 2（OrcaLab Euler_asset） |
 |------|------------------------------|-----------------------------------|
 | G1 人形机器人（带相机） | `assets/prefabs/g1_29dof_camera_usda` | `assets/e071469a36d3c8aa/default_project/prefabs/g1_29dof_camera_usda` |
 | 障碍物 - box | `assets/prefabs/obstacle_box_usda` | `assets/e071469a36d3c8aa/default_project/prefabs/obstacle_box_usda` |
@@ -296,7 +296,7 @@ pip install -r examples/euler/requirements.txt
 
 **订阅步骤**：
 
-1. 打开 OrcaStudio/OrcaLab
+1. 打开 OrcaLab
 2. 进入资产商店 / 资产管理，搜索并订阅 **Euler_asset** 资产包
 3. 等待资产导入完成（spawnable 出现在上述路径之一）
 4. 加载一个**空关卡**（不含 G1），点击运行
@@ -341,10 +341,10 @@ python -c "import stable_baselines3; print('sb3:', stable_baselines3.__version__
 **解决**：GPU 训练需 TRAE 命令白名单旁路 sandbox（详见 AGENTS.md 规则 3），或使用
 `--device cpu` 退化到 CPU 训练。
 
-### Q4：第 2 课在线模式连接 OrcaStudio/OrcaLab 失败
+### Q4：第 2 课在线模式连接 OrcaLab 失败
 
 **排查**：
-1. 确认 OrcaStudio/OrcaLab 已启动并监听 `localhost:50051`
+1. 确认 OrcaLab 已启动并监听 `localhost:50051`
 2. 确认场景中已加载 pendulum 模型
 3. 确认 `--addr` 参数正确
 4. 第 2 课默认在线模式（`skip_grpc_load=False`），无需额外参数
@@ -362,16 +362,16 @@ python -c "import stable_baselines3; print('sb3:', stable_baselines3.__version__
 
 **原因**：第 9 课通过 `OrcaGymScene.add_actor` 在线 spawn G1 + 50 个障碍物，所需的
 spawnable 资产由 **Euler_asset 资产包** 提供。脚本按顺序尝试两种候选路径：
-`assets/prefabs/<name>_usda`（OrcaStudio 缓存）与
+`assets/prefabs/<name>_usda`（OrcaLab 缓存）与
 `assets/e071469a36d3c8aa/default_project/prefabs/<name>_usda`（OrcaLab Euler_asset）。
 若两者均不可用，spawn 阶段会失败并抛出 `RuntimeError`。
 
 **解决**：
 
-1. 在 OrcaStudio/OrcaLab 中订阅 **Euler_asset** 资产包（详见"环境准备 → 订阅
+1. 在 OrcaLab 中订阅 **Euler_asset** 资产包（详见"环境准备 → 订阅
    Euler_asset 资产包"小节）
 2. 等待资产导入完成，确认错误信息中列出的候选路径至少有一个可用
 3. 重新加载空关卡并运行脚本
 
 > 错误信息会列出每个候选路径的失败原因，便于定位是路径错误、资产未导入，还是
-> OrcaStudio/OrcaLab 连接问题。
+> OrcaLab 连接问题。

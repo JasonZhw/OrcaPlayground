@@ -1,6 +1,6 @@
 # 第 8 课：G1 行走控制链路 — ONNX 推理 + PD 控制器 + 稳定性验证
 
-> 阶段四（P4）在线端到端验证第 8 课。本课专注验证 G1 人形机器人在 OrcaStudio/OrcaLab 真实仿真中
+> 阶段四（P4）在线端到端验证第 8 课。本课专注验证 G1 人形机器人在 OrcaLab 真实仿真中
 > 的 **ONNX 行走控制链路**（不含视频采集，视频采集见 Lesson 9）。
 >
 > **拆分背景**：原 Lesson 8（studio_capture）把行走控制与视频采集耦合，行走链路出问题时
@@ -20,8 +20,8 @@
 | 3 | 力矩触限比例 | `compute_ctrl` 累计统计 | < 50% |
 | 4 | 起步站立 | 前 50 步基座高度 | > 0.6m |
 | 5 | ONNX 输出有限 | `np.isfinite(tau)` | True |
-| - | g1_standing（人工） | Studio 视口 | G1 站立，不瘫倒 |
-| - | g1_walking_stable（人工） | Studio 视口 | 行走稳定，不乱踹 |
+| - | g1_standing（人工） | OrcaLab 视口 | G1 站立，不瘫倒 |
+| - | g1_walking_stable（人工） | OrcaLab 视口 | 行走稳定，不乱踹 |
 
 ### 1.1 行走控制链路
 
@@ -61,8 +61,8 @@ clip 到 motor_effort_limit
 
 ### 2.1 环境准备
 
-1. **OrcaStudio/OrcaLab 运行中**：启动 OrcaStudio/OrcaLab，加载含 1 个 G1 的关卡（`g1_29dof_camera.xml`）
-2. **关卡已运行**：在 OrcaStudio/OrcaLab 中点击「运行」按钮，使关卡进入仿真状态
+1. **OrcaLab 运行中**：启动 OrcaLab，加载含 1 个 G1 的关卡（`g1_29dof_camera.xml`）
+2. **关卡已运行**：在 OrcaLab 中点击「运行」按钮，使关卡进入仿真状态
 3. **orca conda 环境**：所有命令在 `orca` 环境下执行
 
 ### 2.2 资产文件
@@ -95,9 +95,9 @@ OrcaPlayground/examples/euler/assets/g1/models/dec_loco/model_6600.onnx  # 行�
 
 ## 4. 运行步骤
 
-### 步骤 1（人工）：启动 OrcaStudio/OrcaLab 并加载 G1 关卡
+### 步骤 1（人工）：启动 OrcaLab 并加载 G1 关卡
 
-1. 启动 OrcaStudio/OrcaLab
+1. 启动 OrcaLab
 2. 加载含 1 个 G1 的关卡（场景含 `g1_29dof_camera.xml`）
 3. 点击「运行」按钮，使关卡进入仿真状态
 
@@ -110,7 +110,7 @@ conda activate orca
 # 默认连接 127.0.0.1:50051
 python examples/euler/08_locomotion/locomotion.py
 
-# 指定 Studio 地址
+# 指定 OrcaLab 地址
 python examples/euler/08_locomotion/locomotion.py --addr 192.168.1.100:50051
 ```
 
@@ -125,10 +125,10 @@ python examples/euler/08_locomotion/locomotion.py --addr 192.168.1.100:50051
   - `verify_step`（每 50 步）：基座高度/姿态/力矩触限/起步站立/ONNX 有限性
   - `observe_step`（step 0/250/450）：行走稳定性观察提示
   - `_draw_debug_viz(step)`：DebugMesh 可视化（每周期，immediate 模式，render 前）
-  - `render()`：同步到 Studio 视口（Simulate flush 消费本周期 immediate 绘制）
+  - `render()`：同步到 OrcaLab 视口（Simulate flush 消费本周期 immediate 绘制）
 - `after_loop`：行走验证结束提示
 
-### 步骤 4（人工）：观察 Studio 视口
+### 步骤 4（人工）：观察 OrcaLab 视口
 
 | 时刻 | 观察提示 | 预期画面 |
 |------|---------|---------|
@@ -138,7 +138,7 @@ python examples/euler/08_locomotion/locomotion.py --addr 192.168.1.100:50051
 
 #### 4.1 DebugMesh 可视化（全程）
 
-本课集成 `LocomotionDebugVisualizer`（`locomotion_debug_viz.py`），在 Studio 视口中实时绘制
+本课集成 `LocomotionDebugVisualizer`（`locomotion_debug_viz.py`），在 OrcaLab 视口中实时绘制
 三类可视化要素，直观展示控制指令、接触状态与足底受力：
 
 | 要素 | 颜色 | 含义 | 数据来源 |
@@ -175,18 +175,18 @@ python examples/euler/08_locomotion/locomotion.py --addr 192.168.1.100:50051
 ### 5.1 控制台输出示例
 
 ```
-[OBSERVE] start: 请在 Studio 视口观察 G1 初始姿态：应站立在地面上
-  [OBSERVE] g1_start_walking: Studio 视口：G1 即将在 ONNX 策略 + PD 控制器驱动下行走
-  [OBSERVE] g1_standing: Studio 视口：G1 应站立，不瘫倒（验证 PD 控制器有效）
+[OBSERVE] start: 请在 OrcaLab 视口观察 G1 初始姿态：应站立在地面上
+  [OBSERVE] g1_start_walking: OrcaLab 视口：G1 即将在 ONNX 策略 + PD 控制器驱动下行走
+  [OBSERVE] g1_standing: OrcaLab 视口：G1 应站立，不瘫倒（验证 PD 控制器有效）
   [PASS] base_height_stable_0: actual=0.78 expected=[0.6, 0.9] 基座高度稳定（step=0）
   [PASS] not_fallen_0: actual=0.01 expected=<0.8 未摔倒（pitch=0.01, roll=0.00, step=0）
   [PASS] joint_torque_within_limit_0: actual=0.12 expected=<0.5 力矩触限比例（step=0）
   [PASS] standing_at_start_0: actual=0.78 expected=>0.6 起步站立（step=0）
   [PASS] policy_action_finite_0: actual=True expected=True ONNX 输出有限（step=0）
   ...
-  [OBSERVE] g1_walking_stable: Studio 视口：G1 行走应稳定，不乱踹（双腿交替迈步，非剧烈抖动）
+  [OBSERVE] g1_walking_stable: OrcaLab 视口：G1 行走应稳定，不乱踹（双腿交替迈步，非剧烈抖动）
   ...
-  [OBSERVE] g1_walking_end: Studio 视口：G1 行走 9 秒后仍应稳定站立/行走
+  [OBSERVE] g1_walking_end: OrcaLab 视口：G1 行走 9 秒后仍应稳定站立/行走
   [OBSERVE] lesson7_done: Lesson 8 行走控制验证结束，请在视口确认 G1 行走稳定性
 
 ============================================================
@@ -240,10 +240,10 @@ python examples/euler/08_locomotion/locomotion.py --addr 192.168.1.100:50051
 
 ### Q5：视口无 DebugMesh 可视化（箭头/球体不出现）
 
-**原因**：DebugDraw 未连接 OrcaStudio，或 C++ 侧 DebugMeshScene 无效。
+**原因**：DebugDraw 未连接 OrcaLab，或 C++ 侧 DebugMeshScene 无效。
 
 **解决**：
-1. 确认 OrcaStudio 已运行且关卡处于仿真状态（离线模式 `debug_draw().is_online` 为 False，绘制自动 no-op）
+1. 确认 OrcaLab 已运行且关卡处于仿真状态（离线模式 `debug_draw().is_online` 为 False，绘制自动 no-op）
 2. 确认 C++ 侧 `GetDebugMeshSceneId()` 返回有效 sceneId（DebugMesh 系统已初始化）
 3. 检查 gRPC 通道是否正常（`env._stub` 非 None）
 
@@ -260,6 +260,6 @@ python examples/euler/08_locomotion/locomotion.py --addr 192.168.1.100:50051
 
 ## 7. 下一步
 
-- **Lesson 9**：视频录制（在行走已验证的基础上，叠加 Studio 视频/帧/时间戳采集 API 验证）
+- **Lesson 9**：视频录制（在行走已验证的基础上，叠加 OrcaLab 视频/帧/时间戳采集 API 验证）
 - **Lesson 10**：体操作与拖拽判定（行走中拖拽 G1、锚定后释放、观察恢复行走）
 - 本课行走控制链路是 Lesson 9/10 的前置依赖，必须先跑通
