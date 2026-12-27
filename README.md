@@ -61,7 +61,7 @@
 mkdir -p ~/SY
 cd ~/SY
 git clone --branch feature/demo1-v1-green-table-orcalab-26.10.2 \
-  https://github.com/JasonZhw/OrcaPlayground.git OrcaPlayground
+  https://github.com/Xbotics-Embodied-AI-club/Orcaplayground-G1-routing-inspection.git OrcaPlayground
 cd OrcaPlayground
 ```
 
@@ -90,7 +90,7 @@ python -c "import sys; print(sys.executable)"
 
 ### 3. 准备 Layout 文件
 
-仓库内路径如下：
+仓库内已提供 OrcaLab 26.10.2 **Layout v4.0** 文件（已绑定官方 `Orca` 底图与资产依赖），路径如下：
 
 ```text
 OrcaPlayground/
@@ -99,7 +99,7 @@ OrcaPlayground/
     └── factory_navi.json
 ```
 
-可直接在 OrcaLab 中打开这里的文件，并按下方命令传入 `--layout`。该参数**仅打印场景路径提示，不会替你加载布局**；当前实际场景由 OrcaLab 界面中打开的 Layout 决定，详细解释可以参考文档内置的教学视频。
+打开 OrcaLab 界面后，通过“文件 → 打开布局”直接打开对应文件即可自动切换到 `Carring` 或 `SimpleMovement_Conveybelt` 底图。下方命令的 `--layout` 参数默认指向此处文件，**仅打印场景路径提示，不会替你加载布局**；当前实际场景由 OrcaLab 界面中打开的 Layout 决定。
 
 
 ## 场景与相机
@@ -117,9 +117,9 @@ OrcaPlayground/
 | `Industry_DataCenter_Plugging_01` | 办公桌、电气柜等资产 |
 | `Industry_Workshop_Inspection_01` | 工业电气控制柜等资产 |
 | `OfficeSupplies` | 绿色办公桌、货柜等资产 |
-| `SimpleMovement_Conveybelt` | 传送带场景、金属桶与纸箱 |
+| `SimpleMovement_Conveybelt`（官方 `Orca` 版） | 传送带场景、金属桶与纸箱 |
 | `SimpleMovement_Screw` | 螺丝刀、储物箱等资产 |
-| `OrcaPlaygroundAssets` | 官方示例配套资产 |
+| `新手实例库配套资产`（`OrcaPlaygroundAssets`） | 协作机械臂、办公隔间与储物箱等配套资产 |
 | `PlayGroundScene` | 示例场景与机器人资产 |
 | `unitree_robots` | 宇树机器人资产 |
 | `unitree_g1_southgrid1` | 南方电网赛事配套资产 |
@@ -141,10 +141,12 @@ cd ~/SY/OrcaPlayground
 orcalab .
 ```
 
-| Demo | 初始场景 | 加载步骤 |
+| Demo | 绑定底图（v4.0 自动切换） | 加载步骤 |
 | --- | --- | --- |
-| 绿色桌子 | `Carring` | 加载默认布局后，通过“文件 → 打开布局”选择 `docs/stage2/layouts/green_table.json` |
-| 工厂巡检 | `SimpleMovement_Conveybelt` | 加载默认布局后，通过“文件 → 打开布局”选择 `docs/stage2/layouts/factory_navi.json` |
+| 绿色桌子 | `Carring` | 启动 `orcalab .` 就绪后，通过“文件 → 打开布局”选择 `docs/stage2/layouts/green_table.json` |
+| 工厂巡检 | `SimpleMovement_Conveybelt`（`Orca`） | 启动 `orcalab .` 就绪后，通过“文件 → 打开布局”选择 `docs/stage2/layouts/factory_navi.json` |
+
+> 建议先执行 `orcalab .` 待界面完全就绪后再打开布局，不要直接依赖命令行 `--layout` 启动，以免底图未就绪导致机器人未载入物理场景。
 
 <details>
 <summary>查看场景选择与 Layout 效果</summary>
@@ -169,9 +171,9 @@ orcalab .
 
 展开大纲中的 **g1 → mujoco_wrap**，打开“递归显示”，在属性面板中找到头部相机：
 
-- 启用头部相机的 RGB/彩色传感器，确认相机已注册。下图为旧版 UI，新版不再依赖旧 `IsRecording` 开关。
-- 确认 `ColorPort` 为 `7070`，不要让其他相机占用同一端口。
-- 本篇使用 RGB，脚本不依赖深度流。脚本按 `ColorPort` 查找唯一相机，只开启推流，不修改视角、分辨率或编码设置；原本已开启的流在退出时保留。
+- 启用头部相机（`head_cam`）的 RGB/彩色传感器，确认相机已注册。下图为旧版 UI，新版不再依赖旧 `IsRecording` 开关。
+- 确认 `ColorPort` 为 `7070`，不要让其他**已启用彩色传感器**的相机占用同一端口（`g1_pick_usda` 未启用的 `camera_left`/`camera_right` 虽默认同为 `7070`，脚本会自动过滤忽略）。
+- 本篇使用 RGB，脚本不依赖深度流。脚本按 `ColorPort` 查找唯一已启用彩色传感器的相机，只开启推流，不修改视角、分辨率或编码设置；原本已开启的流在退出时保留。
 
 ![G1 头部相机开关与 ColorPort 配置](docs/stage2/images/camera-settings.png)
 
@@ -204,6 +206,8 @@ python examples/euler/g1_vision_nav/run_green_table_crossing.py \
   --layout docs/stage2/layouts/green_table.json
 ```
 
+> `--layout` 默认即为 `docs/stage2/layouts/green_table.json`，也可直接运行 `python examples/euler/g1_vision_nav/run_green_table_crossing.py`。
+
 [观看绿色桌子 Demo 视频](https://wcnlc0kde55u.feishu.cn/wiki/AnIAwm8ogio7sKkDFQZc1b9Cnef#BZtldaMmwo6pnFxQHhbcHvdpnug) · [查看该分支入口代码](examples/euler/g1_vision_nav/run_green_table_crossing.py)
 
 运行时观察：头部 RGB 能持续取帧，绿色桌子进入视野后导航发生绕行，机器人最终到达目标附近。默认目标坐标为 `(4.7, 0.0)`，可通过 `--goal-x`、`--goal-y` 调整。
@@ -223,6 +227,8 @@ git switch feature/demo1-v1-factory-navi-orcalab-26.10.2
 python examples/euler/g1_vision_nav/run_factory_navi.py \
   --layout docs/stage2/layouts/factory_navi.json
 ```
+
+> `--layout` 默认即为 `docs/stage2/layouts/factory_navi.json`，也可直接运行 `python examples/euler/g1_vision_nav/run_factory_navi.py`。
 
 [观看工厂巡检 Demo 视频](https://wcnlc0kde55u.feishu.cn/wiki/AnIAwm8ogio7sKkDFQZc1b9Cnef#PW9Rdag28oSvskxsIqtc4eMbnZg) · 入口脚本：`examples/euler/g1_vision_nav/run_factory_navi.py`
 
