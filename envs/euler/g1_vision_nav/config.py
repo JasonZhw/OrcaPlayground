@@ -201,7 +201,8 @@ class VisualAvoidanceConfig:
     detour_lateral_offset_m: float = 1.40
     detour_entry_y_offset_m: float = -0.80
     detour_exit_y_offset_m: float = 1.00
-    waypoint_reach_radius_m: float = 0.25
+    # 须大于 G1 低速转向最小转弯半径（~0.35 m），避免绕行过点时在 WP2 附近绕圈。
+    waypoint_reach_radius_m: float = 0.45
     turn_forward_mps: float = 0.08
     avoidance_yaw_rate_rps: float = 0.50
     # 清晰确认与回归目标的时间均基于连续更新的 RGB 和仿真时间。
