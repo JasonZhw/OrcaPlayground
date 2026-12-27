@@ -90,7 +90,7 @@ python -c "import sys; print(sys.executable)"
 
 ### 3. 准备 Layout 文件
 
-仓库内已更新为适配 OrcaLab 26.10.2 的 Layout v4.0 文件，路径如下：
+仓库内路径如下：
 
 ```text
 OrcaPlayground/

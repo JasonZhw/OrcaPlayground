@@ -122,7 +122,7 @@ Asset、Actor 和 Layout 的基础概念已在入门文档中讲解，本篇只�
 - 使用颜色明显的障碍物验证 RGB 检测；
 - 在最终目标附近预留足够的停止空间。
 
-本课程使用两个 Layout（OrcaLab 26.10.2 Layout v4.0）：
+本课程使用两个 Layout：
 
 ```text
 docs/stage2/layouts/green_table.json   # 绿色桌子最小闭环
