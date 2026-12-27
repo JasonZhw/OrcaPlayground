@@ -2,11 +2,11 @@
     "version": "4.0",
     "level": {
         "name": "simplemovement_conveybelt",
-        "path": "levels/38c4e8b18ef34414/conveybelt/simplemovement_conveybelt/simplemovement_conveybelt.spawnable",
+        "path": "levels/e071469a36d3c8aa/conveybelt/simplemovement_conveybelt/simplemovement_conveybelt.spawnable",
         "package_reference": {
             "name": "SimpleMovement_Conveybelt",
             "tech_name": "simplemovement_conveybelt",
-            "author": "yechaojun",
+            "author": "Orca",
             "project_name": "conveybelt"
         }
     },
@@ -61,25 +61,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/table_01/table_01",
-            "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "rotate.z",
-                                    "value": -89.99999237060547,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
+            "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/table_01/table_01"
         },
         {
             "name": "industrial_electrical_control_cabinet_1",
@@ -99,25 +81,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/e071469a36d3c8aa/inspection_01/industry_workshop_inspection/prop/distributionbox_02/distributionbox_02",
-            "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "translate.z",
-                                    "value": -0.5600000023841858,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
+            "asset_path": "assets/e071469a36d3c8aa/inspection_01/industry_workshop_inspection/prop/distributionbox_02/distributionbox_02"
         },
         {
             "name": "blue_plastic_crate_1",
@@ -139,22 +103,6 @@
             },
             "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/box_01/box_blue",
             "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "translate.z",
-                                    "value": 0.8330000042915344,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                },
                 {
                     "entity_path": [
                         {
@@ -332,12 +280,12 @@
                                 },
                                 {
                                     "name": "rotate.x",
-                                    "value": -1.0585068464279175,
+                                    "value": -1.0585072040557861,
                                     "type": "float"
                                 },
                                 {
                                     "name": "rotate.y",
-                                    "value": -7.832772731781006,
+                                    "value": -7.832777976989746,
                                     "type": "float"
                                 },
                                 {
@@ -431,25 +379,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/box_01/box_purple",
-            "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "rotate.z",
-                                    "value": 94.6372299194336,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
+            "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/box_01/box_purple"
         },
         {
             "name": "warning_isolation_barrier_1",
@@ -511,22 +441,6 @@
             },
             "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/battery/battery",
             "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "rotate.z",
-                                    "value": 89.99999237060547,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                },
                 {
                     "entity_path": [
                         {
@@ -932,7 +846,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/warehouse/sm_barrel_01/barrel_blue_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/warehouse/sm_barrel_01/barrel_blue_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -980,7 +894,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1052,7 +966,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1124,7 +1038,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1159,7 +1073,7 @@
                                 },
                                 {
                                     "name": "rotate.x",
-                                    "value": -0.00402277335524559,
+                                    "value": -0.004022774752229452,
                                     "type": "float"
                                 },
                                 {
@@ -1196,7 +1110,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1258,7 +1172,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1330,7 +1244,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1402,7 +1316,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1474,7 +1388,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1546,7 +1460,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1608,24 +1522,8 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
-                {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "translate.z",
-                                    "value": 0.0,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                },
                 {
                     "entity_path": [
                         {
@@ -1686,7 +1584,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1748,7 +1646,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1810,7 +1708,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01"
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01"
         },
         {
             "name": "cardboard_box_14",
@@ -1830,7 +1728,7 @@
                 ],
                 "scale": 1.0
             },
-            "asset_path": "assets/38c4e8b18ef34414/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
+            "asset_path": "assets/e071469a36d3c8aa/conveybelt/simple_case_0119/cardbox_01/cardboxa_01",
             "entity_overrides": [
                 {
                     "entity_path": [
@@ -1865,12 +1763,12 @@
                                 },
                                 {
                                     "name": "rotate.x",
-                                    "value": -0.06369812786579132,
+                                    "value": -0.06369809806346893,
                                     "type": "float"
                                 },
                                 {
                                     "name": "rotate.y",
-                                    "value": 0.030740154907107353,
+                                    "value": 0.03074013628065586,
                                     "type": "float"
                                 },
                                 {
@@ -1977,7 +1875,7 @@
                                 },
                                 {
                                     "name": "rotate.x",
-                                    "value": 0.031567856669425964,
+                                    "value": 0.03156786412000656,
                                     "type": "float"
                                 },
                                 {
@@ -2391,27 +2289,6 @@
             "asset_path": "assets/cae3c6559556dd4f/default_project/prefabs/g1_pick_usda",
             "entity_overrides": [
                 {
-                    "entity_path": [],
-                    "group_overrids": [
-                        {
-                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
-                            "type_index": 0,
-                            "property_overrides": [
-                                {
-                                    "name": "translate.x",
-                                    "value": 6.860000133514404,
-                                    "type": "float"
-                                },
-                                {
-                                    "name": "translate.y",
-                                    "value": 0.08900000154972076,
-                                    "type": "float"
-                                }
-                            ]
-                        }
-                    ]
-                },
-                {
                     "entity_path": [
                         {
                             "name": "mujoco_wrap",
@@ -2488,6 +2365,192 @@
                     ]
                 }
             ]
+        },
+        {
+            "name": "industrial_guard_rail_1",
+            "path": "/industrial_guard_rail_1",
+            "type": "AssetActor",
+            "transform": {
+                "position": [
+                    11.14034366607666,
+                    1.2693822383880615,
+                    -1.1919888355592883e-16
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": 1.0
+            },
+            "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/fence02/fence02"
+        },
+        {
+            "name": "industrial_guard_rail_2",
+            "path": "/industrial_guard_rail_2",
+            "type": "AssetActor",
+            "transform": {
+                "position": [
+                    11.207648277282715,
+                    -0.702598512172699,
+                    0.0020002236124128103
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": 1.0
+            },
+            "asset_path": "assets/e071469a36d3c8aa/autoproductionline_warehouse/autoproductionline_warehouse/prop/fence02/fence02"
+        },
+        {
+            "name": "mobile_collaborative_robot_1",
+            "path": "/mobile_collaborative_robot_1",
+            "type": "AssetActor",
+            "transform": {
+                "position": [
+                    12.740239143371582,
+                    -2.2913694381713867,
+                    1.915138979112911e-16
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": 1.0
+            },
+            "asset_path": "assets/e071469a36d3c8aa/default_project/prefabs/openloong_gripper_2f85_mobile_base_usda"
+        },
+        {
+            "name": "office_cubicle_workstation_1",
+            "path": "/office_cubicle_workstation_1",
+            "type": "AssetActor",
+            "transform": {
+                "position": [
+                    20.787994384765625,
+                    6.264543533325195,
+                    -4.705050969804904e-16
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": 1.0
+            },
+            "asset_path": "assets/e071469a36d3c8aa/default_project/prefabs/office_desk_7_mb_usda"
+        },
+        {
+            "name": "color_layered_file_cabinet_1",
+            "path": "/color_layered_file_cabinet_1",
+            "type": "AssetActor",
+            "transform": {
+                "position": [
+                    21.734481811523438,
+                    7.096279621124268,
+                    0.7275829315185547
+                ],
+                "rotation": [
+                    0.7147710828920041,
+                    0.009869352789488188,
+                    -0.009654659655692071,
+                    0.6992221982201661
+                ],
+                "scale": 0.7646046876907349
+            },
+            "asset_path": "assets/e071469a36d3c8aa/default_project/prefabs/height_map_helper_usda",
+            "entity_overrides": [
+                {
+                    "entity_path": [],
+                    "group_overrids": [
+                        {
+                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
+                            "type_index": 0,
+                            "property_overrides": [
+                                {
+                                    "name": "rotate.z",
+                                    "value": 88.73995208740234,
+                                    "type": "float"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "mobile_collaborative_robot_2",
+            "path": "/mobile_collaborative_robot_2",
+            "type": "AssetActor",
+            "transform": {
+                "position": [
+                    18.70321273803711,
+                    -4.492424964904785,
+                    -0.07718563079833984
+                ],
+                "rotation": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": 1.0
+            },
+            "asset_path": "assets/e071469a36d3c8aa/default_project/prefabs/openloong_gripper_2f85_mobile_base_usda"
+        },
+        {
+            "name": "mobile_collaborative_robot_3",
+            "path": "/mobile_collaborative_robot_3",
+            "type": "AssetActor",
+            "transform": {
+                "position": [
+                    20.508031845092773,
+                    6.313688278198242,
+                    0.0
+                ],
+                "rotation": [
+                    0.9061461217322201,
+                    -0.0034287982239719324,
+                    0.007347088857575804,
+                    0.4228870649449031
+                ],
+                "scale": 0.8999999761581421
+            },
+            "asset_path": "assets/e071469a36d3c8aa/default_project/prefabs/openloong_gripper_2f85_mobile_base_usda",
+            "entity_overrides": [
+                {
+                    "entity_path": [],
+                    "group_overrids": [
+                        {
+                            "type_id": "{22B10178-39B6-4C12-BB37-77DB45FDD3B6}",
+                            "type_index": 0,
+                            "property_overrides": [
+                                {
+                                    "name": "rotate.x",
+                                    "value": -0.7121267914772034,
+                                    "type": "float"
+                                },
+                                {
+                                    "name": "rotate.y",
+                                    "value": 0.5967511534690857,
+                                    "type": "float"
+                                },
+                                {
+                                    "name": "rotate.z",
+                                    "value": 50.039459228515625,
+                                    "type": "float"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
         }
     ],
     "package_references": [
@@ -2506,7 +2569,7 @@
         {
             "name": "SimpleMovement_Conveybelt",
             "tech_name": "simplemovement_conveybelt",
-            "author": "yechaojun",
+            "author": "Orca",
             "project_name": "conveybelt"
         },
         {
@@ -2525,6 +2588,12 @@
             "name": "g1_pick",
             "tech_name": "g1_pick",
             "author": "admin_test_2",
+            "project_name": "default_project"
+        },
+        {
+            "name": "新手实例库配套资产",
+            "tech_name": "orcaplaygroundassets",
+            "author": "Orca",
             "project_name": "default_project"
         }
     ]
