@@ -184,7 +184,7 @@ def test_environment_pose_to_navigation_arrival_and_drift(monkeypatch) -> None:
         def data(self):
             return SimpleNamespace(time=3.0)
 
-        def get_body_xpos_xmat_xquat(self, names):
+        def query_body_xpos_xmat_xquat(self, names):
             yaw = np.deg2rad(self.yaw_deg)
             c, s = np.cos(yaw), np.sin(yaw)
             return {names[0]: {"xpos": [*self.xy, 0.75], "xmat": [[c, -s, 0], [s, c, 0], [0, 0, 1]]}}
@@ -297,43 +297,41 @@ def test_visual_risk_thresholds_require_valid_range_and_hysteresis(clear, slow) 
         VisualAvoidanceConfig(clear_risk_fraction=clear, slow_risk_fraction=slow)
 
 
-def test_green_table_navigation_slows_and_steers_to_clear_side() -> None:
+def _waypoint_observation(position, yaw=np.pi / 2, blocked=False, frame=1, t=0.1):
     rgb = np.full((60, 90, 3), 120, dtype=np.uint8)
-    rgb[:36, 45:, :] = np.asarray([70, 145, 130], dtype=np.uint8)
-    navigator = GreenTableNavigator()
-    command = navigator.act(_observation_with_rgb((2.0, 0.0), rgb))
+    if blocked:
+        rgb[:36, 30:60] = [70, 145, 130]
+    delta = np.array([4.7, 0.0]) - np.asarray(position)
+    c, s = np.cos(yaw), np.sin(yaw)
+    goal_body = np.array([[c, s], [-s, c]]) @ delta
+    return replace(_observation_with_rgb(goal_body, rgb, frame), base_yaw_world_rad=yaw, sim_time_s=t)
+
+
+@pytest.mark.parametrize("side,turn_sign", [("right", -1), ("left", 1)])
+def test_rgb_triggers_configured_detour_side(side, turn_sign):
+    navigator = GreenTableNavigator(visual=VisualAvoidanceConfig(avoidance_side=side))
+    command = navigator.act(_waypoint_observation((4.7, -7.0), blocked=True))
     assert command.walk_enabled
-    assert command.forward_mps == navigator.visual.turn_forward_mps
-    assert command.lateral_mps == 0.0
-    assert command.yaw_rate_rps > 0.0
-    assert navigator.latest_mode == "turn_clear"
-    assert navigator.intervention_count == 1
+    assert 0 < command.forward_mps <= navigator.limits.max_forward_mps
+    assert command.yaw_rate_rps * turn_sign > 0
+    assert command.lateral_mps == 0
+    assert navigator.latest_mode == "detour_wp1"
+    assert navigator.avoidance_side == turn_sign
 
 
-def test_green_table_navigation_confirms_clear_then_gradually_returns_to_live_target() -> None:
-    obstacle_rgb = np.full((60, 90, 3), 120, dtype=np.uint8)
-    obstacle_rgb[:36, 45:, :] = np.asarray([70, 145, 130], dtype=np.uint8)
-    clear_rgb = np.full((60, 90, 3), 120, dtype=np.uint8)
-    navigator = GreenTableNavigator()
-    navigator.act(_observation_with_rgb((2.0, 0.0), obstacle_rgb, frame_index=1))
-
-    command = navigator.act(
-        _observation_with_rgb((0.0, -2.0), clear_rgb, frame_index=2)
-    )
-
-    assert command.yaw_rate_rps == 0.0
-    assert navigator.latest_mode == "confirm_clear"
-    for frame_index in range(3, 30):
-        observation = replace(
-            _observation_with_rgb((0.0, -2.0), clear_rgb, frame_index=frame_index),
-            sim_time_s=0.1 + (frame_index - 2) * 0.1,
-        )
-        command = navigator.act(observation)
-        if navigator.latest_mode == "return_target":
-            assert navigator.latest_base_command.yaw_rate_rps <= command.yaw_rate_rps <= 0.0
-
+@pytest.mark.parametrize("side", ["left", "right"])
+def test_detour_advances_by_position_and_returns_to_live_goal(side):
+    navigator = GreenTableNavigator(visual=VisualAvoidanceConfig(avoidance_side=side))
+    navigator.act(_waypoint_observation((4.7, -7.0), blocked=True))
+    first, second = navigator.build_detour_waypoints(navigator.avoidance_side)
+    navigator.act(_waypoint_observation(first, frame=2))
+    assert navigator.latest_mode == "detour_wp2"
+    command = navigator.act(_waypoint_observation(second, frame=3))
+    assert navigator.latest_mode == "follow_target"
     assert command == navigator.latest_base_command
-    assert navigator.avoidance_side == 0
+    assert not navigator.avoidance_active
+    # A later green frame must not recreate the already completed route.
+    navigator.act(_waypoint_observation(second, blocked=True, frame=4))
     assert navigator.latest_mode == "follow_target"
 
 
@@ -359,76 +357,26 @@ def _clearance_observation(t, frame, blocked=False, goal=(0.0, -2.0)):
     return replace(_observation_with_rgb(goal, rgb, frame), sim_time_s=t)
 
 
-def test_repeated_rgb_cannot_confirm_clearance():
+@pytest.mark.parametrize("yaw", [0.0, np.pi / 2, -np.pi / 2, np.pi])
+def test_detour_uses_current_robot_yaw(yaw):
     navigator = GreenTableNavigator()
-    navigator.act(_clearance_observation(0, 1, blocked=True))
-    for step in range(1, 100):
-        command = navigator.act(_clearance_observation(step * .02, 2))
-        assert navigator.latest_mode == "confirm_clear"
-        assert command.yaw_rate_rps == 0
+    position = np.array([4.7, -7.0])
+    observation = _waypoint_observation(position, yaw, blocked=True)
+    navigator.act(observation)
+    first = navigator.build_detour_waypoints(-1)[0]
+    delta = first - position
+    c, s = np.cos(yaw), np.sin(yaw)
+    expected = np.array([[c, s], [-s, c]]) @ delta
+    np.testing.assert_allclose(navigator._world_point_in_body_frame(observation, first), expected, atol=1e-6)
 
 
-def test_clearance_requires_055_seconds_then_blends_for_one_second():
+@pytest.mark.parametrize("frame,t,blocked", [(1, .1, False), (20, 2.0, False), (30, 30., True)])
+def test_clear_frames_and_time_alone_do_not_complete_waypoint(frame, t, blocked):
     navigator = GreenTableNavigator()
-    navigator.act(_clearance_observation(0, 1, blocked=True))
-    for step in range(1, 7):
-        navigator.act(_clearance_observation(step * .1, step + 1))
-        assert navigator.latest_mode == "confirm_clear"  # first clear frame at 0.1 s
-    command = navigator.act(_clearance_observation(.65, 8))
-    assert navigator.latest_mode == "return_target"
-    assert command.yaw_rate_rps == 0
-    for step in range(1, 10):
-        command = navigator.act(_clearance_observation(.65 + step * .1, 8 + step))
-        assert navigator.latest_mode == "return_target"
-        assert command.yaw_rate_rps == pytest.approx(step * .1 * navigator.latest_base_command.yaw_rate_rps)
-    command = navigator.act(_clearance_observation(1.65, 18))
-    assert navigator.latest_mode == "follow_target"
-    assert command == navigator.latest_base_command
-
-
-def test_green_reappears_during_return_immediately_resumes_same_avoidance_side():
-    navigator = GreenTableNavigator()
-    navigator.act(_clearance_observation(0, 1, blocked=True))
-    for step in range(1, 11):
-        navigator.act(_clearance_observation(step * .1, step + 1))
-    assert navigator.latest_mode == "return_target"
-    command = navigator.act(_clearance_observation(1.1, 12, blocked=True))
-    assert navigator.latest_mode == "turn_clear"
-    assert command.yaw_rate_rps > 0
-    navigator.act(_clearance_observation(1.2, 13))
-    assert navigator.latest_mode == "confirm_clear"
-
-
-def test_camera_gap_requires_new_clear_confirmation():
-    navigator = GreenTableNavigator()
-    navigator.act(_clearance_observation(0, 1, blocked=True))
-    for step in range(1, 11):
-        navigator.act(_clearance_observation(step * .1, step + 1))
-    assert navigator.latest_mode == "return_target"
-    navigator.act(_clearance_observation(3, 30))
-    assert navigator.latest_mode == "confirm_clear"
-
-
-def test_return_blends_instead_of_replaying_old_goal_direction():
-    navigator = GreenTableNavigator()
-    navigator.act(_clearance_observation(0, 1, blocked=True))
-    for step in range(1, 10):
-        command = navigator.act(_clearance_observation(step * .1, step + 1))
-    assert navigator.latest_mode == "return_target"
-    assert navigator.latest_base_command.yaw_rate_rps < command.yaw_rate_rps < 0
-    changed = navigator.act(_clearance_observation(1.0, 11, goal=(1.0, 1.0)))
-    assert 0 < changed.yaw_rate_rps < navigator.latest_base_command.yaw_rate_rps
-
-
-def test_green_flicker_restarts_confirmation():
-    navigator = GreenTableNavigator()
-    navigator.act(_clearance_observation(0, 1, blocked=True))
-    for step in range(1, 6):
-        navigator.act(_clearance_observation(step * .1, step + 1))
-    navigator.act(_clearance_observation(.6, 7, blocked=True))
-    for step in range(7, 12):
-        navigator.act(_clearance_observation(step * .1, step + 1))
-        assert navigator.latest_mode == "confirm_clear"
+    navigator.act(_waypoint_observation((4.7, -7.0), blocked=True))
+    navigator.act(_waypoint_observation((4.7, -7.0), frame=frame, t=t, blocked=blocked))
+    assert navigator.latest_mode == "detour_wp1"
+    assert navigator.avoidance_side == -1
 
 
 def test_goal_stop_and_reset_override_clearance():

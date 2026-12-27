@@ -33,7 +33,7 @@ class CameraFrame:
 
 
 class CameraReceiver:
-    """Consume OrcaGym's 8-byte-header + H.264 WebSocket format, without RPCs.
+    """Consume OrcaGym 26.10.2's 12-byte-header + H.264 WebSocket format.
 
     Socket reads time out periodically so stop() can finish even when Studio
     stays connected without sending data. Connection failures retry while the
@@ -94,9 +94,10 @@ class CameraReceiver:
                             data = await asyncio.wait_for(websocket.recv(), timeout=0.25)
                         except asyncio.TimeoutError:
                             continue
-                        if not isinstance(data, bytes) or len(data) <= 8:
-                            raise ValueError("expected an 8-byte header followed by H.264 bytes")
-                        for packet in decoder.parse(data[8:]):
+                        # uint64 LE timestamp + int32 LE simulate_index, then H.264.
+                        if not isinstance(data, bytes) or len(data) <= 12:
+                            raise ValueError("expected a 12-byte header followed by H.264 bytes")
+                        for packet in decoder.parse(data[12:]):
                             for decoded in decoder.decode(packet):
                                 index += 1
                                 frame = CameraFrame(decoded.to_ndarray(format="rgb24"), index, time.monotonic())
@@ -161,8 +162,8 @@ class G1CameraStreams:
                 return
             time.sleep(0.02)
         raise CameraNotReadyError(
-            "camera stream did not deliver its first frame; check Studio Enable, "
-            "IsRecording, ColorPort and whether simulation/rendering is advancing"
+            "camera stream did not deliver its first frame; check camera registration, "
+            "RGB sensor, ColorPort, streaming state, and whether simulation/rendering is advancing"
         )
 
     def get_rgb(self, size: tuple[int, int] | None = None) -> CameraFrame:

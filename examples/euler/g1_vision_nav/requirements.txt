@@ -1,0 +1,5 @@
+# G1 demo runtime: Python 3.12, paired with the OrcaLab 26.10.2 engine.
+orca-gym[sensors]==26.10.2
+orca-lab==26.10.2
+onnxruntime>=1.18,<2
+pyyaml>=6

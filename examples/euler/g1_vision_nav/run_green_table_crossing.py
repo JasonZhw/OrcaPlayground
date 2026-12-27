@@ -13,7 +13,7 @@ from dataclasses import replace
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_LAYOUT_PATH = PROJECT_ROOT.parent / "green_table.json"
+DEFAULT_LAYOUT_PATH = PROJECT_ROOT / "docs" / "stage2" / "layouts" / "green_table.json"
 DEFAULT_SAMPLE_PATH = Path("/tmp/g1_green_table_goal_rgb.png")
 GREEN_TABLE_XY = (4.7, -5.0)
 DEFAULT_GOAL_XY = (4.7, 0.0)

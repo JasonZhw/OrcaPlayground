@@ -21,10 +21,12 @@
 
 ## 两个 Demo 与分支
 
-| Demo | 任务 | 分支 | 入口脚本 |
+| Demo | 任务 | 最新分支（OrcaLab 26.10.2） | 入口脚本 |
 | --- | --- | --- | --- |
-| 绿色桌子绕障 | 从桌子南侧出发，识别绿色桌面、绕行并到达北侧目标点 | [feature/demo1-v1-green-table](https://github.com/Xbotics-Embodied-AI-club/Orcaplayground-G1-routing-inspection/tree/feature/demo1-v1-green-table) | `examples/euler/g1_vision_nav/run_green_table_crossing.py` |
-| 工厂电气柜巡检 | 沿预设路径点前进，结合 RGB 修正运动，到柜前取景拍照 | [demo1-v1-factory-navi](https://github.com/Xbotics-Embodied-AI-club/Orcaplayground-G1-routing-inspection/tree/demo1-v1-factory-navi) | `examples/euler/g1_vision_nav/run_factory_navi.py` |
+| 绿色桌子绕障 | 从桌子南侧出发，识别绿色桌面、绕行并到达北侧目标点 | `feature/demo1-v1-green-table-orcalab-26.10.2` | `examples/euler/g1_vision_nav/run_green_table_crossing.py` |
+| 工厂电气柜巡检 | 沿预设路径点前进，结合 RGB 修正运动，到柜前取景拍照 | `feature/demo1-v1-factory-navi-orcalab-26.10.2` | `examples/euler/g1_vision_nav/run_factory_navi.py` |
+
+> 旧版 OrcaLab 26.7.1 代码保留在 `feature/demo1-v1-green-table`（`276dcff`）与 `demo1-v1-factory-navi`（`0142359`）分支。
 
 两个分支共用这份说明，但各自包含不同的任务入口。运行前先切换到对应分支；不需要把两个分支合并，也不需要下载两份仓库。
 
@@ -58,8 +60,8 @@
 ```bash
 mkdir -p ~/SY
 cd ~/SY
-git clone --branch feature/demo1-v1-green-table \
-  https://github.com/Xbotics-Embodied-AI-club/Orcaplayground-G1-routing-inspection.git OrcaPlayground
+git clone --branch feature/demo1-v1-green-table-orcalab-26.10.2 \
+  https://github.com/JasonZhw/OrcaPlayground.git OrcaPlayground
 cd OrcaPlayground
 ```
 
@@ -67,27 +69,28 @@ cd OrcaPlayground
 
 ### 2. 准备开发环境
 
-课程使用 **Ubuntu / Linux、Python 3.12、OrcaLab 26.7.1 和 OrcaGym 26.7.1**。先按[第一篇教程](https://github.com/Xbotics-Embodied-AI-club/Orcaplayground-G1-routing-inspection/blob/release/26.7.1/docs/tutorial.md)完成 OrcaLab 安装。
+本分支的 G1 Demo 现按 **Ubuntu / Linux、Python 3.12、OrcaLab 26.10.2 和 OrcaGym 26.10.2** 适配。旧教程和截图基于 26.7.1；旧版复现请切换回 `feature/demo1-v1-green-table`（`276dcff`）或 `demo1-v1-factory-navi`（`0142359`），不要把新版脚本与旧版图形引擎混用。26.11.1 尚未完成现场验证。
 
-将图形界面和任务程序分别放在两个 Conda 环境中：`orcalab` 启动图形界面，`orca` 运行 Demo的任务程序。若已配置 `orca`，直接激活；否则从已安装 OrcaLab 的环境复制：
+图形界面和任务程序均使用升级后的 `orca` 环境，分别在两个终端启动。已有 `orca` 时直接激活；没有时先执行 `conda create -n orca python=3.12`。
 
 ```bash
-conda create --name orca --clone orcalab
 conda activate orca
 
 cd ~/SY/OrcaPlayground
-python -m pip install -r requirements.txt
-python -m pip install onnxruntime opencv-python Pillow av websockets
+python -m pip install -r examples/euler/g1_vision_nav/requirements.txt
+python -m pip check
 
 python -m pip show orca-gym
 python -c "import sys; print(sys.executable)"
 ```
 
-确认 OrcaGym 版本及 Python 路径，运行脚本时使用 `orca` 环境。此处复用已有运控模型，不需要安装完整强化学习训练环境，也不要求单独克隆 OrcaGym 源码。
+确认 OrcaGym 版本及 Python 路径，运行脚本时使用 `orca` 环境。首次启动新版 OrcaLab 时还需完成其引擎下载；`pip show` 只证明 Python 包版本，不证明图形引擎已更新。此处复用已有运控模型，不需要完整强化学习训练环境或额外克隆 OrcaGym 源码。
+
+本次接口迁移涉及三处：位姿字典读取改用 `query_body_xpos_xmat_xquat`；相机改为查询注册相机、按 RGB 端口启动推流；接收器按新版 12 字节帧头解析 H.264。旧版 `begin_save_video/get_current_frame` 已失效，不再用于启动相机。脚本保持原 ONNX、PD 参数和 1000 Hz 物理步进／50 Hz 运控频率。
 
 ### 3. 准备 Layout 文件
 
-仓库内路径如下：
+仓库内已更新为适配 OrcaLab 26.10.2 的 Layout v4.0 文件，路径如下：
 
 ```text
 OrcaPlayground/
@@ -133,7 +136,7 @@ OrcaPlayground/
 终端 A 启动界面：
 
 ```bash
-conda activate orcalab
+conda activate orca
 cd ~/SY/OrcaPlayground
 orcalab .
 ```
@@ -166,9 +169,9 @@ orcalab .
 
 展开大纲中的 **g1 → mujoco_wrap**，打开“递归显示”，在属性面板中找到头部相机：
 
-- 勾选 `ColorCamera`、`Enable`、`UseNvEnc` 和 `IsRecording`。
+- 启用头部相机的 RGB/彩色传感器，确认相机已注册。下图为旧版 UI，新版不再依赖旧 `IsRecording` 开关。
 - 确认 `ColorPort` 为 `7070`，不要让其他相机占用同一端口。
-- 本篇使用 RGB，脚本不依赖深度流。
+- 本篇使用 RGB，脚本不依赖深度流。脚本按 `ColorPort` 查找唯一相机，只开启推流，不修改视角、分辨率或编码设置；原本已开启的流在退出时保留。
 
 ![G1 头部相机开关与 ColorPort 配置](docs/stage2/images/camera-settings.png)
 
@@ -195,13 +198,13 @@ orcalab .
 ```bash
 cd ~/SY/OrcaPlayground
 conda activate orca
-git switch feature/demo1-v1-green-table
+git switch feature/demo1-v1-green-table-orcalab-26.10.2
 
 python examples/euler/g1_vision_nav/run_green_table_crossing.py \
   --layout docs/stage2/layouts/green_table.json
 ```
 
-[观看绿色桌子 Demo 视频](https://wcnlc0kde55u.feishu.cn/wiki/AnIAwm8ogio7sKkDFQZc1b9Cnef#BZtldaMmwo6pnFxQHhbcHvdpnug) · [查看该分支入口代码](https://github.com/Xbotics-Embodied-AI-club/Orcaplayground-G1-routing-inspection/blob/feature/demo1-v1-green-table/examples/euler/g1_vision_nav/run_green_table_crossing.py)
+[观看绿色桌子 Demo 视频](https://wcnlc0kde55u.feishu.cn/wiki/AnIAwm8ogio7sKkDFQZc1b9Cnef#BZtldaMmwo6pnFxQHhbcHvdpnug) · [查看该分支入口代码](examples/euler/g1_vision_nav/run_green_table_crossing.py)
 
 运行时观察：头部 RGB 能持续取帧，绿色桌子进入视野后导航发生绕行，机器人最终到达目标附近。默认目标坐标为 `(4.7, 0.0)`，可通过 `--goal-x`、`--goal-y` 调整。
 
@@ -215,13 +218,13 @@ python examples/euler/g1_vision_nav/run_green_table_crossing.py \
 ```bash
 cd ~/SY/OrcaPlayground
 conda activate orca
-git switch demo1-v1-factory-navi
+git switch feature/demo1-v1-factory-navi-orcalab-26.10.2
 
 python examples/euler/g1_vision_nav/run_factory_navi.py \
   --layout docs/stage2/layouts/factory_navi.json
 ```
 
-[观看工厂巡检 Demo 视频](https://wcnlc0kde55u.feishu.cn/wiki/AnIAwm8ogio7sKkDFQZc1b9Cnef#PW9Rdag28oSvskxsIqtc4eMbnZg) · [查看该分支入口代码](https://github.com/Xbotics-Embodied-AI-club/Orcaplayground-G1-routing-inspection/blob/demo1-v1-factory-navi/examples/euler/g1_vision_nav/run_factory_navi.py)
+[观看工厂巡检 Demo 视频](https://wcnlc0kde55u.feishu.cn/wiki/AnIAwm8ogio7sKkDFQZc1b9Cnef#PW9Rdag28oSvskxsIqtc4eMbnZg) · 入口脚本：`examples/euler/g1_vision_nav/run_factory_navi.py`
 
 默认使用左侧路线。第一视角预览默认提供在仿真程序所在机器的 `http://127.0.0.1:8765`，不会自动打开浏览器；不打开网页不影响导航。加入 `--no-camera-window` 可关闭网页服务，RGB 接收和拍照仍会继续。
 
@@ -258,7 +261,7 @@ envs/euler/g1_vision_nav/g1_cabinet_left_rgb.png
 | 找不到入口脚本 | 用 `git branch --show-current` 确认分支；两个入口分别位于两个分支 |
 | 场景空白或缺失资产 | 检查资产订阅与同步，确认选择了对应初始场景并打开正确 Layout |
 | 无法连接 `50051` | 确认 OrcaLab 已进入 Runtime；远程运行时设置正确的 `--addr` |
-| 一直等待 RGB | 检查头部相机开关、`IsRecording`、`ColorPort=7070`，查看相机接流日志 |
+| 一直等待 RGB | 检查新版引擎、RGB 传感器、相机注册和 `ColorPort=7070`；推流成功不等于已收到有效图像，断流时机器人保持站立 |
 | 找不到关节或执行器 | 确认使用 `g1_pick_usda`，Actor 名为 `g1`，不要用第一篇的其他 G1 资产替代 |
 | 机器人动作异常、画面跳动 | 检查是否同时开启了多个仿真推进程序；使用手动启动模式，只保留一个 Demo |
 | RGB 正常但未绕障 | 检查图像是否持续更新、障碍物颜色是否进入视野；颜色规则不能识别所有障碍 |

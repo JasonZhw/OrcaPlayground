@@ -215,6 +215,7 @@ def test_camera_cleanup_without_browser_preserves_capture_ownership(
 
     env, _, stream, _ = camera_logging_env
     env._owns_capture = owns_capture
+    env._streaming_camera_name = "head_registered_uuid"
     events = []
 
     def stop_receiver():
@@ -223,7 +224,8 @@ def test_camera_cleanup_without_browser_preserves_capture_ownership(
             raise RuntimeError("receiver shutdown failed")
 
     monkeypatch.setattr(stream, "stop", stop_receiver, raising=False)
-    monkeypatch.setattr(env, "stop_save_video", lambda: events.append("capture"))
+    manager = SimpleNamespace(set_streaming_enabled=lambda name, enabled: events.append("capture"))
+    monkeypatch.setattr(env, "get_recorder_manager", lambda: manager)
     monkeypatch.setattr(G1PickLocomotionEnv, "close", lambda self: events.append("environment"))
     if receiver_fails:
         with pytest.raises(RuntimeError, match="receiver shutdown failed"):
@@ -231,6 +233,70 @@ def test_camera_cleanup_without_browser_preserves_capture_ownership(
     else:
         env.close()
     assert events == (["receiver", "capture", "environment"] if owns_capture else ["receiver", "environment"])
+
+
+@pytest.mark.parametrize("already_streaming", [False, True])
+def test_camera_start_uses_registered_stream_without_legacy_recording(camera_logging_env, monkeypatch, already_streaming):
+    env, verifier, _, _ = camera_logging_env
+    props = SimpleNamespace(color_port=7070, capture_rgb=True, streaming_enabled=already_streaming)
+    events = []
+    manager = SimpleNamespace(
+        get_camera_names=lambda: ["head_registered_uuid"],
+        get_camera_properties=lambda name: props,
+        set_streaming_enabled=lambda name, enabled: events.append((name, enabled)),
+    )
+    monkeypatch.setattr(env, "get_recorder_manager", lambda: manager)
+    monkeypatch.setattr(env, "get_current_frame", lambda: pytest.fail("removed frame-index RPC was used"))
+    monkeypatch.setattr(env, "begin_save_video", lambda *a, **k: pytest.fail("removed recording RPC was used"))
+    env._owns_capture = False
+    env._start_capture(verifier)
+    assert events == ([] if already_streaming else [("head_registered_uuid", True)])
+    assert env._owns_capture is (not already_streaming)
+
+
+@pytest.mark.parametrize("ports,enabled", [([7072], True), ([7070], False), ([7070, 7070], True)])
+def test_camera_start_rejects_missing_disabled_or_ambiguous_rgb(camera_logging_env, monkeypatch, ports, enabled):
+    env, verifier, _, _ = camera_logging_env
+    props = {str(i): SimpleNamespace(color_port=p, capture_rgb=enabled, streaming_enabled=False)
+             for i, p in enumerate(ports)}
+    manager = SimpleNamespace(
+        get_camera_names=lambda: list(props), get_camera_properties=props.__getitem__,
+        set_streaming_enabled=lambda *a: pytest.fail("invalid camera must not be enabled"),
+    )
+    monkeypatch.setattr(env, "get_recorder_manager", lambda: manager)
+    monkeypatch.setattr(env, "get_current_frame", lambda: pytest.fail("removed frame-index RPC was used"))
+    with pytest.raises(ValueError, match="7070"):
+        env._start_capture(verifier)
+
+
+def test_camera_receiver_strips_new_timestamp_and_simulate_index_header(monkeypatch):
+    import asyncio
+    import struct
+
+    from envs.euler.g1_vision_nav import camera_stream
+
+    receiver = camera_stream.CameraReceiver("head", 7070)
+    payload = b"\x00\x00\x00\x01\x67h264_payload"
+    parsed = []
+
+    class Socket:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+        async def recv(self):
+            receiver._stop.set()
+            return struct.pack("<Qi", 123456789, 500) + payload
+
+    decoder = SimpleNamespace(parse=lambda data: parsed.append(data) or [])
+    monkeypatch.setattr(camera_stream.websockets, "connect", lambda *a, **k: Socket())
+    monkeypatch.setattr(camera_stream, "av", SimpleNamespace(
+        CodecContext=SimpleNamespace(create=lambda *a: decoder), error=camera_stream.av.error,
+    ))
+    asyncio.run(receiver._receive())
+    assert parsed == [payload]
 
 
 def test_camera_photo_still_saved_without_browser(camera_logging_env, tmp_path):
@@ -243,3 +309,27 @@ def test_camera_photo_still_saved_without_browser(camera_logging_env, tmp_path):
     with Image.open(env.sample_path) as photo:
         assert photo.size == (32, 24)
         assert photo.mode == "RGB"
+
+
+def test_g1_pose_consumers_use_named_query_api(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "examples/euler/07_locomotion"))
+    from g1_base_env import G1BaseEnv
+    from locomotion_env import LocomotionEnv
+    from online_verifier import OnlineVerifier
+    from envs.euler.g1_vision_nav.g1_vision_nav_env import G1VisionNavEnv
+
+    pelvis = {"xpos": np.array([4.7, -7.0, .78]), "xmat": np.eye(3), "xquat": np.array([1., 0., 0., 0.])}
+    env = SimpleNamespace(
+        agent_name="g1", goal_xy_world=np.array([4.7, 0.]),
+        query_body_xpos_xmat_xquat=lambda names: {name: pelvis for name in names},
+        # New get_* returns flattened arrays; it cannot be indexed by body name.
+        get_body_xpos_xmat_xquat=lambda names: (pelvis["xpos"], pelvis["xmat"].ravel(), pelvis["xquat"]),
+        query_joint_qpos=lambda names: {name: np.zeros(1) for name in names},
+        query_joint_qvel=lambda names: {name: np.zeros(6) for name in names},
+        _torque_total_count=0, _policy_action_finite=True,
+    )
+    np.testing.assert_allclose(G1BaseEnv._get_obs(env)["pelvis_xpos"], pelvis["xpos"])
+    np.testing.assert_allclose(G1VisionNavEnv._read_planar_state(env)["goal_xy_robot_m"], [0., 7.])
+    verifier = OnlineVerifier("pose API", report_dir=str(tmp_path))
+    LocomotionEnv.verify_step(env, 0, verifier)
+    assert all(check["passed"] for check in verifier.checks)
