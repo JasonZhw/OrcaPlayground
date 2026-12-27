@@ -311,6 +311,31 @@ def test_camera_start_rejects_missing_disabled_or_ambiguous_rgb(ports, enabled):
         env._start_capture(Mock())
 
 
+def test_camera_start_ignores_disabled_cameras_sharing_default_port():
+    from types import SimpleNamespace
+
+    env = object.__new__(G1CameraStreamEnv)
+    env.camera_config = CameraConfig()
+    env._owns_capture = False
+    env._streaming_camera_name = None
+    props = {
+        "head_cam": SimpleNamespace(color_port=7070, capture_rgb=True, streaming_enabled=False),
+        "camera_left": SimpleNamespace(color_port=7070, capture_rgb=False, streaming_enabled=False),
+        "camera_right": SimpleNamespace(color_port=7070, capture_rgb=False, streaming_enabled=False),
+    }
+    events = []
+    manager = SimpleNamespace(
+        get_camera_names=lambda: list(props),
+        get_camera_properties=props.__getitem__,
+        set_streaming_enabled=lambda name, enabled: events.append((name, enabled)),
+    )
+    env.get_recorder_manager = lambda: manager
+    env._start_capture(Mock())
+    assert env._streaming_camera_name == "head_cam"
+    assert env._owns_capture is True
+    assert events == [("head_cam", True)]
+
+
 def test_camera_receiver_strips_new_timestamp_and_simulate_index_header(monkeypatch):
     import asyncio
     import struct

@@ -119,7 +119,13 @@ class G1PickLocomotionEnv(LocomotionEnv):
         for joint_name in self.locomotion.joint_names:
             matches = actuators_by_joint.get(joint_name, [])
             if len(matches) != 1:
-                raise ValueError(f"expected exactly one actuator for {joint_name!r}, found {len(matches)}")
+                sample = list(actuators_by_joint)[:5]
+                raise ValueError(
+                    f"expected exactly one actuator for {joint_name!r}, found {len(matches)} "
+                    f"(scene nu={self.model.nu}, sample joints={sample}; "
+                    "please check that the target Layout with g1_pick_usda named "
+                    f"{self.agent_name!r} is loaded in OrcaLab before starting)"
+                )
             actuator_info = matches[0]
             actuator_id = int(actuator_info["ActuatorId"])
             bias_type = int(actuator_info["BiasType"])

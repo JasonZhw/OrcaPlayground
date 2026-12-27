@@ -77,24 +77,35 @@ class G1CameraStreamEnv(G1PickLocomotionEnv):
             )
 
     def _start_capture(self, verifier) -> None:
-        """OrcaGym 26.10.2：按 RGB 端口找到注册相机，只管理自己开启的流。"""
+        """OrcaGym 26.10.2：按 RGB 端口找到已启用彩色传感器的注册相机，只管理自己开启的流。"""
         manager = self.get_recorder_manager()
-        matches = []
+        port_matches = []
+        rgb_matches = []
         for name in manager.get_camera_names():
             props = manager.get_camera_properties(name)
             if props.color_port == self.camera_config.rgb_port:
-                matches.append((name, props))
-        if len(matches) != 1:
+                port_matches.append((name, props))
+                if props.capture_rgb:
+                    rgb_matches.append((name, props))
+        if not port_matches:
             raise ValueError(
-                f"RGB 端口 {self.camera_config.rgb_port} 应对应一个已注册相机，实际找到 {len(matches)} 个；"
+                f"RGB 端口 {self.camera_config.rgb_port} 未找到已注册相机；"
                 "请检查 ColorPort 和相机注册状态。"
             )
-        name, props = matches[0]
-        if not props.capture_rgb:
-            raise ValueError(f"RGB 端口 {self.camera_config.rgb_port} 的相机未启用彩色传感器。")
+        if not rgb_matches:
+            raise ValueError(
+                f"RGB 端口 {self.camera_config.rgb_port} 的相机均未启用彩色传感器（capture_rgb=False）。"
+            )
+        if len(rgb_matches) > 1:
+            names = ", ".join(name for name, _ in rgb_matches)
+            raise ValueError(
+                f"RGB 端口 {self.camera_config.rgb_port} 同时有 {len(rgb_matches)} 个已启用彩色相机"
+                f"（{names}）；请确保只有头部相机使用该端口。"
+            )
+        name, props = rgb_matches[0]
         self._streaming_camera_name = name
         if props.streaming_enabled:
-            verifier.observe("camera_capture_reused", "[相机] 复用已有推流，退出时保持开启。")
+            verifier.observe("camera_capture_reused", f"[相机] 复用 {name} 的已有推流，退出时保持开启。")
             return
         # 先记录所有权；RPC 超时但服务端已生效时，退出仍会尝试停止这个流。
         self._owns_capture = True
