@@ -79,11 +79,9 @@ cd /home/jason77/SY/OrcaPlayground
 
 需要准备：
 
-- ORCA Lab 26.7.1 或项目已经验证过的兼容版本；
-- OrcaGym；
+- ORCA Lab 26.10.2 和 OrcaGym 26.10.2；
 - OrcaPlayground；
-- `orca` Conda 环境；
-- `numpy`、`onnxruntime`、`Pillow`、`av` 等项目依赖；
+- `orca` Conda 环境（Python 3.12，`pip install -r examples/euler/g1_vision_nav/requirements.txt`）；
 - 可用的 `localhost:50051` 仿真服务。
 
 #### 本 Demo 固定参数
@@ -124,11 +122,11 @@ Asset、Actor 和 Layout 的基础概念已在入门文档中讲解，本篇只�
 - 使用颜色明显的障碍物验证 RGB 检测；
 - 在最终目标附近预留足够的停止空间。
 
-本课程使用两个 Layout：
+本课程使用两个 Layout（OrcaLab 26.10.2 Layout v4.0）：
 
 ```text
-/home/jason77/SY/demo1_v1.json   # 绿色桌子最小闭环
-/home/jason77/SY/factory_navi.json    # 工厂巡检场景
+docs/stage2/layouts/green_table.json   # 绿色桌子最小闭环
+docs/stage2/layouts/factory_navi.json  # 工厂巡检场景
 ```
 
 ### 2.2 在 Layout 中放置 G1
@@ -143,22 +141,19 @@ Asset、Actor 和 Layout 的基础概念已在入门文档中讲解，本篇只�
 
 ## 三、内置视频流与网页预览
 
-在 UI 中选中 G1 **头部**相机，配置 ColorCamera、Enable、IsRecording，
+在 UI 中选中 G1 **头部**相机，启用 RGB/彩色传感器并确认相机已注册（新版不再依赖旧 `IsRecording` 开关），
 ColorPort 设为 `7070`，确保没有其他相机使用同一输出端口。
 本 Demo 不需要开启 DepthCamera，也不连接 `7071` 深度端口。
 建议分辨率 640×480。代码不调用 `SetCameraSensorInfo`，
 也不调用 `MakeCameraViewportActive`，不会覆盖 UI 参数或切换你的视角。
 
 “UI 能看到第一视角”和“Python 能收到视频”是两件事：
-前者是本地渲染；后者需要相机输出和全局采集同时工作。
+前者是本地渲染；后者需要已注册相机开启 WebSocket 推流并按新版 12 字节帧头（`timestamp + simulate_index`）解码 H.264。
 
-程序每次启动都调用官方 `begin_save_video(..., capture_mode=0)` 初始化全局采集。
-不能仅凭非负帧号判断采集已就绪：相机重新初始化后，可能返回 0 却不产帧。
-实际收到新鲜 RGB 图像后，导航才会开始行走。
-此时会在独立的 `/tmp/g1-factory-video-*` 目录产生录像，路径打印在终端。
-退出时停止本次启动的全局采集，不修改 UI 相机开关。
-请勿同时运行其他管理全局采集或录像的程序，以免互相干扰。
-这些录像不会自动删除，运行多次后可以自行清理不需要的录像。
+OrcaGym 26.10.2 起，引擎侧旧版全局录制与帧号 RPC（`begin_save_video` / `get_current_frame`）已废弃。
+本 Demo 启动时通过 `get_recorder_manager()` 按 `ColorPort` 查找唯一已注册相机并调用 `set_streaming_enabled(name, True)` 开启推流；
+若该相机原本已在推流则直接复用并在退出时保持开启，仅关闭本程序启动的推流。
+实际收到新鲜 RGB 图像后，导航才会开始行走；断流时自动暂停。
 
 只接收一份 RGB（7070），同时供颜色避障、巡检拍照和网页第一视角使用。
 网页叠加位置、路径点、指令和安全状态；保存的巡检照片仍为不带文字的原始 RGB。
@@ -589,9 +584,9 @@ python examples/euler/g1_vision_nav/run_factory_navi.py --route right
 
 ### 13.1 没有视频或一直等待图像
 
-确认 UI 头部相机启用了 ColorCamera、Enable、IsRecording，ColorPort 为 7070，
+确认使用 OrcaLab / OrcaGym 26.10.2，头部相机已启用 RGB/彩色传感器并注册，ColorPort 为 7070，
 无其他相机占用该端口。使用 manual launch，由 Demo 推进仿真与渲染。
-检查终端是否显示复用/启动全局采集；只勾选 UI 相机开关不一定代表全局采集已经启动。
+检查终端是否显示复用或开启相机推流；推流开启不等于已收到有效图像，断流时机器人保持站立。
 启动前请停止上一份 Demo，避免两个控制程序同时推进仿真。
 
 ### 13.2 画面在站立和摔倒之间跳动

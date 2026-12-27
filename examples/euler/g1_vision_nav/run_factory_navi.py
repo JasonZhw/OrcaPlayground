@@ -15,7 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_LAYOUT_PATH = PROJECT_ROOT.parent / "factory_navi.json"
+DEFAULT_LAYOUT_PATH = PROJECT_ROOT / "docs" / "stage2" / "layouts" / "factory_navi.json"
 DEFAULT_PHOTO_DIR = Path("envs/euler/g1_vision_nav")
 INSPECTION_POINT_XY = (20.0, 3.8)
 ROUTES = {

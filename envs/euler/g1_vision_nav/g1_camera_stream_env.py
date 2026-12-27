@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import tempfile
 import time
 from pathlib import Path
 
@@ -46,6 +45,7 @@ class G1CameraStreamEnv(G1PickLocomotionEnv):
         self._camera_wait_started = 0.0
         self._last_camera_wait_log_step: int | None = None
         self._owns_capture = False
+        self._streaming_camera_name: str | None = None
         super().__init__(*args, **kwargs)
 
     @property
@@ -55,16 +55,16 @@ class G1CameraStreamEnv(G1PickLocomotionEnv):
 
     def before_loop(self, verifier) -> None:
         # 必须先推进仿真/render，再异步等首帧；这里阻塞等图可能导致永远不出帧。
-        # UI 负责相机配置；全局采集是另一个开关，不能随 AddActor 一起删除。
+        # UI 负责相机参数；新版按已注册相机开启推流，不再启动全局 MP4 录制。
         self.locomotion.set_commands(stand=0, lin_vel=(0.0, 0.0), ang_vel=0.0)
         self._sample_saved = False
         self._first_frame_index = -1
         self._latest_frame = None
         self._camera_wait_started = time.monotonic()
         self._last_camera_wait_log_step = None
+        self._start_capture(verifier)
         self._camera_streams = G1CameraStreams(self.camera_config)
         self._camera_streams.start()
-        self._start_capture(verifier)
         self._camera_preview.start()
         verifier.observe(
             "camera_stream_connecting",
@@ -77,19 +77,31 @@ class G1CameraStreamEnv(G1PickLocomotionEnv):
             )
 
     def _start_capture(self, verifier) -> None:
-        """每次任务启动都初始化全局采集，不注册 Actor、不覆盖 UI 参数。"""
-        # 相机重建后，帧号可能仍返回 0，但采集器并未初始化。
-        # 因此不能用非负帧号跳过启动；真正可用仍由后续收到的新鲜 RGB 帧确认。
-        # 独立目录避免覆盖旧录像。先记录所有权，使 RPC 超时后的退出也会尝试清理。
-        capture_dir = tempfile.mkdtemp(prefix="g1-factory-video-")
+        """OrcaGym 26.10.2：按 RGB 端口找到注册相机，只管理自己开启的流。"""
+        manager = self.get_recorder_manager()
+        matches = []
+        for name in manager.get_camera_names():
+            props = manager.get_camera_properties(name)
+            if props.color_port == self.camera_config.rgb_port:
+                matches.append((name, props))
+        if len(matches) != 1:
+            raise ValueError(
+                f"RGB 端口 {self.camera_config.rgb_port} 应对应一个已注册相机，实际找到 {len(matches)} 个；"
+                "请检查 ColorPort 和相机注册状态。"
+            )
+        name, props = matches[0]
+        if not props.capture_rgb:
+            raise ValueError(f"RGB 端口 {self.camera_config.rgb_port} 的相机未启用彩色传感器。")
+        self._streaming_camera_name = name
+        if props.streaming_enabled:
+            verifier.observe("camera_capture_reused", "[相机] 复用已有推流，退出时保持开启。")
+            return
+        # 先记录所有权；RPC 超时但服务端已生效时，退出仍会尝试停止这个流。
         self._owns_capture = True
-        self.begin_save_video(capture_dir, capture_mode=0)
-        frame = self.get_current_frame()
-        if frame < 0:
-            raise RuntimeError("全局相机采集未启动（frame=-1）；请检查 OrcaLab 采集日志")
+        manager.set_streaming_enabled(name, True)
         verifier.observe(
             "camera_capture_started",
-            f"[相机] 采集已启动；录像目录：{capture_dir}",
+            f"[相机] 已开启 {name} 的推流；收到有效图像后才允许导航。",
         )
 
     def verify_step(self, step: int, verifier) -> None:
@@ -199,7 +211,7 @@ class G1CameraStreamEnv(G1PickLocomotionEnv):
         verifier.observe("rgb_sample_ready", f"[相机] 照片已保存：{self.sample_path}")
 
     def close(self) -> None:
-        # 任一清理步骤失败也要继续；只停止自己启动的全局采集，不改 UI 开关。
+        # 任一清理步骤失败也要继续；不停止用户原本已开启的流。
         try:
             self._camera_preview.close()
         finally:
@@ -212,8 +224,8 @@ class G1CameraStreamEnv(G1PickLocomotionEnv):
                 self._camera_streams = None
         finally:
             try:
-                if self._owns_capture:
-                    self.stop_save_video()
+                if self._owns_capture and self._streaming_camera_name is not None:
+                    self.get_recorder_manager().set_streaming_enabled(self._streaming_camera_name, False)
                     self._owns_capture = False
             finally:
                 super().close()
