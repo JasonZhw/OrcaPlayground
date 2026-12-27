@@ -1,6 +1,6 @@
 environment:
   layout_file: docs/stage2/layouts/green_table.json
-  layout_version: "4.0"
+  layout_version: "3.0"
   actor_count: null  # 以用户保存的 Layout 为准
   green_table_actor: industrial_workbench_1
   green_table_position_xy: [4.7, -5.0]
